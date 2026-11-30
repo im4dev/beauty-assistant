@@ -45,3 +45,8 @@ beauty-key.pem
 # OS
 .DS_Store
 Thumbs.db
+# Deploy local
+.deploy.env
+
+# Capturas pesadas de Stitch
+.stitch/designs/*.png

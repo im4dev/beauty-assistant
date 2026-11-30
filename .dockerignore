@@ -13,3 +13,6 @@ htmlcov/
 .coverage
 *.log
 beauty-key.pem
+.stitch/
+docs/
+.deploy.env
