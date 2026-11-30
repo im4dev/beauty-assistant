@@ -1,0 +1,30 @@
+{
+  "projectId": "12418324336455619475",
+  "title": "Agendita — Panel del dueño",
+  "route": "/ (static/index.html) — una sola ruta: sin sesión muestra Login, con sesión muestra Hoy",
+  "screens": [
+    {
+      "screenId": "7c100457dfa545d09ea7b5d2887b0d9a",
+      "title": "Iniciar sesión — Agendita",
+      "state": "sin sesión",
+      "deviceType": "DESKTOP",
+      "localHtml": "designs/login.html"
+    },
+    {
+      "screenId": "fb579940e6cc468a80e0604113c6059d",
+      "title": "Hoy — Panel Studio Aurora",
+      "state": "con sesión",
+      "deviceType": "DESKTOP",
+      "localHtml": "designs/hoy.html",
+      "note": "El HTML local tiene ajustes que no están en Stitch: sidebar fixed + responsive con barra inferior en móvil, kicker de fecha, sin logo roto ni 'Recordatorio leído'."
+    }
+  ],
+  "designSystem": {
+    "assetId": "8d130ee557954456852d27ac73daaa3d",
+    "primaryColor": "#4a2545",
+    "secondaryColor": "#d98c8c",
+    "backgroundColor": "#f8efea",
+    "headlineFont": "Fraunces",
+    "bodyFont": "Plus Jakarta Sans"
+  }
+}

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Entrar a Agendita — Panel de Salón</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ciruela: '#4a2545',
+            'ciruela-hover': '#6b3a63',
+            'rosa-palo': '#d98c8c',
+            'rosa-claro': '#f2c9c4',
+            crema: '#f8efea',
+            lavanda: '#e7dcef',
+            tinta: '#2a1f29',
+            'gris-malva': '#7d6c7a',
+            verde: '#3c9a6b',
+            ambar: '#d9a24a',
+            rojo: '#c4574f',
+            'rojo-suave': '#fae8e6',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            '2xl': '20px',
+            '3xl': '28px',
+          },
+          boxShadow: {
+            'soft-card': '0 20px 40px -15px rgba(74, 37, 69, 0.08), 0 1px 3px rgba(74, 37, 69, 0.03)',
+            'float-pill': '0 12px 28px -8px rgba(74, 37, 69, 0.12)',
+            'glow-focus': '0 0 0 3px rgba(74, 37, 69, 0.15)',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Radial ambient backgrounds */
+    .bg-ambient {
+      background-color: #f8efea;
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(242, 201, 196, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(231, 220, 239, 0.5) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(255, 247, 249, 0.4) 0%, transparent 70%);
+    }
+  </style>
+</head>
+<body class="bg-ambient font-sans text-tinta min-h-screen flex flex-col justify-between antialiased selection:bg-rosa-claro selection:text-ciruela">
+<!-- Main Container -->
+<main class="flex-1 flex items-center justify-center p-6 md:p-10 lg:p-14">
+<div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+<!-- Left Brand Panel (Desktop & Tablet) -->
+<section class="lg:col-span-7 flex flex-col justify-between space-y-8 lg:pr-6">
+<!-- Logo Header -->
+<div class="flex items-center space-x-3.5">
+<!-- Calendar Speech Bubble Logo Tile -->
+<svg class="shadow-float-pill transition-transform hover:scale-105 duration-300 rounded-2xl" height="48" viewbox="0 0 120 120" width="48"><rect fill="#4a2545" height="120" rx="28" width="120"></rect><rect fill="#f8efea" height="50" rx="15" width="68" x="26" y="34"></rect><polygon fill="#f8efea" points="34,76 30,96 54,82"></polygon><rect fill="#d98c8c" height="17" rx="4" width="8" x="42" y="25"></rect><rect fill="#d98c8c" height="17" rx="4" width="8" x="70" y="25"></rect><polyline fill="none" points="46,59 56,68 74,50" stroke="#4a2545" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"></polyline></svg>
+<!-- Wordmark -->
+<span class="font-serif font-bold text-3xl tracking-tight text-ciruela">agendita</span>
+</div>
+<!-- Editorial Headline & Copy -->
+<div class="space-y-4 max-w-xl">
+<div class="inline-flex items-center gap-2">
+<span class="text-rosa-palo font-bold text-xs uppercase tracking-[0.14em]">Tu agenda, siempre al día</span>
+<span class="w-1.5 h-1.5 rounded-full bg-rosa-palo"></span>
+<span class="text-gris-malva text-xs font-semibold">Para dueñas de salón</span>
+</div>
+<h1 class="font-serif font-bold text-4xl sm:text-5xl lg:text-5xl leading-[1.12] text-ciruela tracking-[-0.02em]">
+            Todas tus citas <br class="hidden sm:inline"/>
+<span class="text-rosa-palo italic font-normal">en un solo lugar</span>
+</h1>
+<p class="text-gris-malva text-base sm:text-lg leading-relaxed max-w-md">
+            Tu asistente inteligente de WhatsApp atiende, confirma turnos y organiza tu equipo mientras tú te dedicas a consentir a tus clientas.
+          </p>
+</div>
+<!-- Decorative Interactive Appointment Cards Preview -->
+<div class="relative pt-3 pb-4 max-w-lg select-none">
+<!-- Ambient Glow behind stack -->
+<div class="absolute inset-0 bg-rosa-claro/30 rounded-3xl blur-2xl -z-10 transform scale-95"></div>
+<div class="space-y-3 relative">
+<!-- Card 1 (10:00) -->
+<div class="transform -rotate-1 hover:rotate-0 transition-transform duration-300 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-soft-card border border-white flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<div class="bg-crema/80 px-2.5 py-1.5 rounded-xl text-center border border-rosa-claro/40">
+<span class="font-bold text-ciruela text-sm tabular-nums">10:00</span>
+<span class="block text-[10px] text-gris-malva uppercase tracking-wider font-semibold">45m</span>
+</div>
+<div class="h-8 w-[2px] bg-ciruela/20 rounded-full"></div>
+<div>
+<h4 class="font-semibold text-tinta text-sm">María Fernanda</h4>
+<p class="text-gris-malva text-xs">Corte + brushing</p>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-lavanda text-ciruela text-xs font-semibold px-3 py-1 rounded-full">Ana</span>
+<span class="inline-flex items-center gap-1.5 bg-green-50 text-verde text-xs font-medium px-2.5 py-1 rounded-full">
+<span class="w-1.5 h-1.5 bg-verde rounded-full animate-pulse"></span>
+                  Confirmada
+                </span>
+</div>
+</div>
+<!-- Card 2 (11:30 - Overlapping slightly) -->
+<div class="transform translate-x-3 rotate-1 hover:rotate-0 transition-transform duration-300 bg-white p-4 rounded-2xl shadow-soft-card border border-white flex items-center justify-between relative z-10">
+<div class="flex items-center space-x-3.5">
+<div class="bg-crema/80 px-2.5 py-1.5 rounded-xl text-center border border-rosa-claro/40">
+<span class="font-bold text-ciruela text-sm tabular-nums">11:30</span>
+<span class="block text-[10px] text-gris-malva uppercase tracking-wider font-semibold">90m</span>
+</div>
+<div class="h-8 w-[2px] bg-rosa-palo rounded-full"></div>
+<div>
+<h4 class="font-semibold text-tinta text-sm">Valentina R.</h4>
+<p class="text-gris-malva text-xs">Uñas semipermanentes</p>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-lavanda text-ciruela text-xs font-semibold px-3 py-1 rounded-full">Lucía</span>
+<span class="inline-flex items-center gap-1.5 bg-green-50 text-verde text-xs font-medium px-2.5 py-1 rounded-full">
+<span class="w-1.5 h-1.5 bg-verde rounded-full"></span>
+                  Completada
+                </span>
+</div>
+</div>
+<!-- Card 3 (14:30 - Tucked bottom) -->
+<div class="transform -rotate-1.5 translate-x-1 hover:rotate-0 transition-transform duration-300 bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-soft-card border border-white flex items-center justify-between">
+<div class="flex items-center space-x-3.5">
+<div class="bg-crema/80 px-2.5 py-1.5 rounded-xl text-center border border-rosa-claro/40">
+<span class="font-bold text-ciruela text-sm tabular-nums">14:30</span>
+<span class="block text-[10px] text-gris-malva uppercase tracking-wider font-semibold">60m</span>
+</div>
+<div class="h-8 w-[2px] bg-ciruela/20 rounded-full"></div>
+<div>
+<h4 class="font-semibold text-tinta text-sm">Camila Torres</h4>
+<p class="text-gris-malva text-xs">Coloración completa</p>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-lavanda text-ciruela text-xs font-semibold px-3 py-1 rounded-full">Ana</span>
+<span class="inline-flex items-center gap-1.5 bg-green-50 text-verde text-xs font-medium px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 bg-verde rounded-full animate-pulse"></span>Confirmada</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Muted Footnote / Assurance -->
+<div class="flex items-center space-x-2 text-gris-malva text-sm pt-2">
+<svg class="w-4 h-4 text-verde flex-shrink-0" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 6.46 17.5 2 12.04 2M12.05 3.67C16.58 3.67 20.28 7.37 20.28 11.9C20.28 16.43 16.58 20.13 12.05 20.13C10.64 20.13 9.28 19.76 8.08 19.05L7.76 18.86L4.65 19.68L5.48 16.65L5.27 16.32C4.48 15.07 4.07 13.51 4.07 11.9C4.07 7.37 7.77 3.67 12.05 3.67Z"></path>
+</svg>
+<span class="font-medium">Citas por WhatsApp 24/7 · Respuestas instantáneas y sin errores</span>
+</div>
+</section>
+<!-- Right Form Card -->
+<section class="lg:col-span-5 flex justify-center w-full">
+<div class="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-soft-card border border-white/60 relative backdrop-blur-sm">
+<!-- Card Header -->
+<div class="mb-6 space-y-2">
+<h2 class="font-serif font-bold text-2xl sm:text-3xl text-ciruela tracking-tight">
+              Entra a tu panel
+            </h2>
+<p class="text-gris-malva text-sm leading-relaxed">
+              Usa el usuario que te dimos al activar tu salón.
+            </p>
+</div>
+<!-- Example Inline Error Banner -->
+<div class="mb-5 flex items-start gap-3 bg-rojo-suave/80 border border-rojo/20 rounded-2xl p-3.5 text-xs text-rojo transition-all duration-300" id="error-banner">
+<svg class="w-4 h-4 text-rojo mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div class="flex-1 font-medium">
+<span>Usuario o contraseña incorrectos.</span>
+</div>
+<button class="text-rojo hover:text-rojo/80 p-0.5" onclick="document.getElementById('error-banner').classList.add('hidden')" title="Cerrar aviso" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Form Element -->
+<form class="space-y-4" id="login-form" onsubmit="event.preventDefault(); simulateLogin();">
+<!-- Usuario Field -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-tinta uppercase tracking-wider" for="username">
+                Usuario
+              </label>
+<div class="relative">
+<input class="w-full px-4 py-3.5 bg-crema/40 hover:bg-crema/60 focus:bg-white text-tinta placeholder-gris-malva/60 text-sm font-medium rounded-2xl border border-gris-malva/20 focus:border-ciruela focus:outline-none focus:ring-2 focus:ring-ciruela/15 transition-all duration-200" id="username" name="username" placeholder="studio-aurora" required="" type="text" value="studio-aurora"/>
+</div>
+</div>
+<!-- Contraseña Field -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block text-xs font-semibold text-tinta uppercase tracking-wider" for="password">
+                  Contraseña
+                </label>
+</div>
+<div class="relative">
+<input class="w-full px-4 py-3.5 bg-crema/40 hover:bg-crema/60 focus:bg-white text-tinta placeholder-gris-malva/60 text-sm font-medium rounded-2xl border border-gris-malva/20 focus:border-ciruela focus:outline-none focus:ring-2 focus:ring-ciruela/15 transition-all duration-200 pr-11" id="password" name="password" placeholder="••••••••••••" required="" type="password"/>
+<!-- Show/Hide Password Eye Button -->
+<button aria-label="Mostrar u ocultar contraseña" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gris-malva hover:text-ciruela focus:outline-none rounded-xl transition-colors" id="toggle-password" onclick="togglePasswordVisibility()" type="button">
+<svg class="w-5 h-5" fill="none" id="eye-icon" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<svg class="w-5 h-5 hidden" fill="none" id="eye-off-icon" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- Submit Button (With Loading State Demo) -->
+<div class="pt-2">
+<button class="w-full py-3.5 px-6 rounded-full bg-ciruela hover:bg-ciruela-hover text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 active:scale-[0.99] disabled:opacity-80" id="submit-btn" type="submit">
+<!-- Default State -->
+<span id="btn-text">Entrar</span>
+<!-- Loading State (hidden initially) -->
+<span class="hidden flex items-center gap-2" id="btn-spinner">
+<svg class="animate-spin h-4 w-4 text-white" fill="none" viewbox="0 0 24 24">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" fill="currentColor"></path>
+</svg>
+<span>Entrando…</span>
+</span>
+</button>
+</div>
+<!-- WhatsApp Helper Link -->
+<div class="text-center pt-3">
+<a class="inline-flex items-center gap-1.5 text-xs font-medium text-gris-malva hover:text-ciruela transition-colors group" href="#soporte-whatsapp">
+<svg class="w-3.5 h-3.5 text-verde group-hover:scale-110 transition-transform" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 6.46 17.5 2 12.04 2M12.05 3.67C16.58 3.67 20.28 7.37 20.28 11.9C20.28 16.43 16.58 20.13 12.05 20.13C10.64 20.13 9.28 19.76 8.08 19.05L7.76 18.86L4.65 19.68L5.48 16.65L5.27 16.32C4.48 15.07 4.07 13.51 4.07 11.9C4.07 7.37 7.77 3.67 12.05 3.67Z"></path>
+</svg>
+<span>¿Olvidaste tu contraseña? <span class="underline underline-offset-2 text-ciruela">Escríbenos por WhatsApp</span></span>
+</a>
+</div>
+</form>
+<!-- Interactive toggle for previewing loading state -->
+</div>
+</section>
+</div>
+</main>
+<!-- Global Subtle Footer -->
+<footer class="w-full py-5 text-center text-xs text-gris-malva/80">
+<p>© 2026 agendita · Diseñado para salones que aman atender bien</p>
+</footer>
+<!-- Interactivity Script -->
+<script>
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eye-icon');
+      const eyeOffIcon = document.getElementById('eye-off-icon');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.classList.add('hidden');
+        eyeOffIcon.classList.remove('hidden');
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.classList.remove('hidden');
+        eyeOffIcon.classList.add('hidden');
+      }
+    }
+
+    let isLoading = false;
+    function simulateLogin() {
+      const btn = document.getElementById('submit-btn');
+      const btnText = document.getElementById('btn-text');
+      const btnSpinner = document.getElementById('btn-spinner');
+      const errorBanner = document.getElementById('error-banner');
+
+      btn.disabled = true;
+      btnText.classList.add('hidden');
+      btnSpinner.classList.remove('hidden');
+      errorBanner.classList.add('hidden');
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btnText.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+        errorBanner.classList.remove('hidden');
+      }, 1600);
+    }
+
+    function toggleLoadingStateDemo() {
+      const btn = document.getElementById('submit-btn');
+      const btnText = document.getElementById('btn-text');
+      const btnSpinner = document.getElementById('btn-spinner');
+
+      isLoading = !isLoading;
+      if (isLoading) {
+        btn.disabled = true;
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+      } else {
+        btn.disabled = false;
+        btnText.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
