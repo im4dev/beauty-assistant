@@ -10,7 +10,7 @@ class SessionManager:
     async def get_or_create(self, wa_id: str, salon_id: str):
         # Buscamos sesión existente
         result = await self.db.execute(
-            select(SessionState).where(SessionState.wa_id == wa_id)
+            select(SessionState).where(SessionState.wa_id == wa_id, SessionState.salon_id == salon_id)
         )
         session_state = result.scalar_one_or_none()
 

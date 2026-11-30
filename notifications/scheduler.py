@@ -24,7 +24,6 @@ class ReminderScheduler:
             db_session_factory: Factory para crear sesiones de DB
         """
         self.db_session_factory = db_session_factory
-        self.notification_sender = NotificationSender()
     
     async def check_and_send_reminders(self):
         """
@@ -60,7 +59,7 @@ class ReminderScheduler:
             Appointment.status == AppointmentStatus.SCHEDULED,
             Appointment.start_time >= reminder_window_start,
             Appointment.start_time <= reminder_window_end,
-            Appointment.reminder_24h_sent == False  # Necesitamos agregar este campo al modelo  # Necesitamos agregar este campo al modelo  # Necesitamos agregar este campo al modelo
+            Appointment.reminder_24h_sent == False
         )
         
         result = await db.execute(query)
@@ -81,8 +80,11 @@ class ReminderScheduler:
                 local_time = appointment.start_time.astimezone(salon_tz)
                 
                 # Enviar recordatorio
-                success = await self.notification_sender.send_to_client(
+                success = await NotificationSender(salon).notify_client_reminder(
                     client.wa_id,
+                    client.name,
+                    appointment.service_name,
+                    f"mañana a las {local_time.strftime('%H:%M')}",
                     f"📅 Recordatorio de cita\n\n"
                     f"Hola {client.name}, te recordamos que tienes una cita "
                     f"mañana a las {local_time.strftime('%H:%M')} para {appointment.service_name}.\n\n"
@@ -113,7 +115,7 @@ class ReminderScheduler:
             Appointment.status == AppointmentStatus.SCHEDULED,
             Appointment.start_time >= reminder_window_start,
             Appointment.start_time <= reminder_window_end,
-            Appointment.reminder_1h_sent == False  # Necesitamos agregar este campo al modelo
+            Appointment.reminder_1h_sent == False
         )
         
         result = await db.execute(query)
@@ -134,8 +136,11 @@ class ReminderScheduler:
                 local_time = appointment.start_time.astimezone(salon_tz)
                 
                 # Enviar recordatorio
-                success = await self.notification_sender.send_to_client(
+                success = await NotificationSender(salon).notify_client_reminder(
                     client.wa_id,
+                    client.name,
+                    appointment.service_name,
+                    f"hoy a las {local_time.strftime('%H:%M')}",
                     f"⏰ Tu cita es en 1 hora\n\n"
                     f"Hola {client.name}, te recordamos que tu cita "
                     f"es a las {local_time.strftime('%H:%M')} para {appointment.service_name}.\n\n"
@@ -188,7 +193,7 @@ class ReminderScheduler:
                 local_time = appointment.start_time.astimezone(salon_tz)
                 
                 # Enviar recordatorio al estilista
-                success = await self.notification_sender.notify_stylist_upcoming_appointment(
+                success = await NotificationSender(salon).notify_stylist_upcoming_appointment(
                     phone_number=stylist.phone_number,
                     client_name=client.name or "Cliente",
                     service_name=appointment.service_name or "Servicio",

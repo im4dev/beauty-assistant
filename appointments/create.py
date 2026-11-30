@@ -95,11 +95,11 @@ class AppointmentCreator:
 
         # 5. Notificar al estilista (background task o directo)
         try:
-            notification_sender = NotificationSender()
             # Cargar datos necesarios para la notificación
             stylist_obj = await db.get(Stylist, stylist_id)
             client_obj = await db.get(Client, client_id)
             salon_obj = await db.get(Salon, salon_id)
+            notification_sender = NotificationSender(salon_obj)
             
             if stylist_obj and stylist_obj.phone_number:
                 tz = zoneinfo.ZoneInfo(salon_obj.timezone if salon_obj and salon_obj.timezone else "UTC")

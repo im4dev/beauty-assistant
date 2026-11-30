@@ -37,11 +37,11 @@ class AppointmentCanceller:
 
         # Notificar al estilista
         try:
-            notification_sender = NotificationSender()
             # Cargar datos necesarios
             stylist_obj = await db.get(Stylist, appointment.stylist_id)
             client_obj = await db.get(Client, appointment.client_id)
             salon_obj = await db.get(Salon, appointment.salon_id)
+            notification_sender = NotificationSender(salon_obj)
             
             if stylist_obj and stylist_obj.phone_number:
                 tz = zoneinfo.ZoneInfo(salon_obj.timezone if salon_obj and salon_obj.timezone else "UTC")
@@ -52,7 +52,8 @@ class AppointmentCanceller:
                 await notification_sender.notify_stylist_appointment_cancelled(
                     phone_number=stylist_obj.phone_number,
                     client_name=client_obj.name or "Cliente",
-                    date_time=formatted_time
+                    date_time=formatted_time,
+                    service_name=appointment.service_name
                 )
             else:
                 print(f"DEBUG: No se notificó al estilista. Objeto encontrado: {bool(stylist_obj)}, Teléfono: {stylist_obj.phone_number if stylist_obj else 'N/A'}")

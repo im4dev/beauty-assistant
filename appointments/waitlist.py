@@ -106,7 +106,7 @@ class WaitlistManager:
         move_up_res = await self.db.execute(move_up_query)
         move_up_candidates = move_up_res.scalars().all()
 
-        notification_sender = NotificationSender()
+        notification_sender = NotificationSender(salon)
 
         for appt in move_up_candidates:
             # Notificar al cliente si tiene sesión activa o podemos crearla
@@ -121,14 +121,13 @@ class WaitlistManager:
             current_time = appt.start_time.astimezone(tz).strftime("%H:%M")
             
             # Enviar notificación de adelanto
-            message = (
-                f"¡Hola {client.name}! 👋 Se liberó un espacio más temprano hoy con {stylist_name or 'tu estilista'} "
-                f"a las {formatted_time.split(' a las ')[1]}.\n\n"
-                f"Actualmente tienes cita a las {current_time}. ¿Te gustaría adelantarla para las {formatted_time.split(' a las ')[1]}?\n\n"
-                f"Responde *sí* para moverla o ignora este mensaje si prefieres tu horario actual."
+            success = await notification_sender.notify_move_up_offer(
+                phone_number=client.wa_id,
+                client_name=client.name,
+                stylist_name=stylist_name,
+                current_time=current_time,
+                new_time=local_time.strftime("%H:%M")
             )
-            
-            success = await notification_sender.send_to_client(client.wa_id, message)
             
             if success:
                 session.current_step = "CONFIRMING_WAITLIST"
@@ -156,7 +155,7 @@ class WaitlistManager:
         )
         waitlist_entries = result.scalars().all()
         
-        notification_sender = NotificationSender()
+        notification_sender = NotificationSender(salon)
         
         for entry in waitlist_entries:
             # 2. Marcar como 'offered'
@@ -176,7 +175,9 @@ class WaitlistManager:
             # 4. Actualizar el estado de la sesión del cliente
             # Esto permitirá que el Orchestrator sepa qué está confirmando el cliente
             session_res = await self.db.execute(
-                select(SessionState).where(SessionState.wa_id == client.wa_id)
+                select(SessionState).where(
+                    SessionState.wa_id == client.wa_id, SessionState.salon_id == salon_id
+                )
             )
             session = session_res.scalar_one_or_none()
             
@@ -200,7 +201,8 @@ class WaitlistManager:
                 phone_number=client.wa_id,
                 service_name=service_name or "tu servicio",
                 date_time=formatted_time,
-                stylist_name=stylist_name
+                stylist_name=stylist_name,
+                client_name=client.name
             )
             
         return None

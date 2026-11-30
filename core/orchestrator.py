@@ -3,7 +3,7 @@ from sqlalchemy import select, update
 from core.session import SessionManager
 from core.llm import LLMService
 from datetime import datetime, timedelta
-from services.availability import AvailabilityService
+from services.availability import AvailabilityService, describe_business_hours
 from appointments.create import AppointmentCreator
 from appointments.reschedule import AppointmentRescheduler
 from appointments.cancel import AppointmentCanceller
@@ -40,6 +40,7 @@ class Orchestrator:
         salon = salon_res.scalar_one_or_none()
         salon_tz_str = salon.timezone if salon and salon.timezone else "UTC"
         salon_tz = zoneinfo.ZoneInfo(salon_tz_str)
+        business_hours_text = describe_business_hours(salon.business_hours if salon else None)
 
         now = datetime.now(salon_tz)
 
@@ -53,7 +54,8 @@ class Orchestrator:
                 context_services="",
                 history="",
                 current_step="REGISTRATION",
-                salon_timezone=salon_tz_str
+                salon_timezone=salon_tz_str,
+                business_hours=business_hours_text
             )
             extracted_name = analysis.get("entities", {}).get("name")
             
@@ -153,7 +155,8 @@ class Orchestrator:
             context_services=catalogo_str,
             history=history_text,
             current_step=session.current_step,
-            salon_timezone=salon_tz_str
+            salon_timezone=salon_tz_str,
+            business_hours=business_hours_text
         )
 
         # 5. Extraer intent y entidades
@@ -164,6 +167,7 @@ class Orchestrator:
         # --- LÓGICA TWO-PASS PARA DISPONIBILIDAD ---
         dt_iso = entities.get("datetime_iso") or current_context.get("datetime_iso")
         needs_reanalysis = False
+        suggested_iso = None  # horario que sugerimos al pedir "el más cercano"
         
         if dt_iso:
             try:
@@ -180,43 +184,22 @@ class Orchestrator:
 
                 # --- LÓGICA DE AGENDAMIENTO AUTOMÁTICO (ANY) ---
                 if dt_iso == "ANY":
-                    # Buscamos desde "ahora" (o mañana si ya cerraron)
-                    search_start = now
-                    if now.hour >= 17: # Si ya es tarde, buscar desde mañana a las 9am
-                        search_start = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0)
-                    
-                    # Buscamos en los próximos 3 días
-                    found_slot = None
-                    for i in range(3):
-                        day_to_check = search_start + timedelta(days=i)
-                        exclude_id = active_appointment.id if active_appointment else None; slots = await AvailabilityService.get_available_slots(self.db, str(salon_id), day_to_check.date(), duration, exclude_appointment_id=exclude_id)
-                        if slots:
-                            # Tomar el primero disponible que sea después de search_start
-                            for s in slots:
-                                # Parsing robusto de "HH:MM AM/PM"
-                                time_part, period = s.split(' ')
-                                h, m = map(int, time_part.split(':'))
-                                if period == 'PM' and h < 12:
-                                    h += 12
-                                elif period == 'AM' and h == 12:
-                                    h = 0
-                                
-                                slot_dt = day_to_check.replace(hour=h, minute=m, second=0, microsecond=0)
+                    # Primer hueco libre según el horario del salón (salta días cerrados)
+                    exclude_id = active_appointment.id if active_appointment else None
+                    found_slot = await AvailabilityService.find_next_slot(
+                        self.db, str(salon_id), now, duration, exclude_appointment_id=exclude_id
+                    )
 
-                                if slot_dt > now:
-                                    found_slot = slot_dt
-                                    break
-                        if found_slot: break
-                    
                     if found_slot:
                         entities["datetime_iso"] = found_slot.isoformat()
                         dt_iso = entities["datetime_iso"]
+                        suggested_iso = dt_iso
                         # Forzamos un mensaje amigable sugiriendo este horario
                         fecha_sug = found_slot.strftime('%d/%m a las %H:%M')
                         history_text += f"\nSYSTEM: El usuario pidió el más cercano. Sugerimos {fecha_sug}. Pregúntale si le va bien ese horario."
                         needs_reanalysis = True
                     else:
-                        history_text += f"\nSYSTEM: No hay huecos disponibles en los próximos 3 días. Infórmale al usuario y dile que lo pondrás en lista de espera si lo desea."
+                        history_text += f"\nSYSTEM: No hay huecos disponibles en los próximos 7 días. Infórmale al usuario y dile que lo pondrás en lista de espera si lo desea."
                         # Agregamos a lista de espera automáticamente si pidió ANY
                         waitlist_manager = WaitlistManager(self.db)
                         srv_id = srv_obj.id if 'srv_obj' in locals() and srv_obj else None
@@ -261,11 +244,16 @@ class Orchestrator:
                 context_services=catalogo_str,
                 history=history_text,
                 current_step=session.current_step,
-                salon_timezone=salon_tz_str
+                salon_timezone=salon_tz_str,
+                business_hours=business_hours_text
             )
             intent = analysis.get("intent", intent)
             entities = analysis.get("entities", entities)
             response_message = analysis.get("response_message", response_message)
+            # El segundo análisis no conoce el horario sugerido: si no trae uno
+            # concreto, conservamos la sugerencia para que el "sí" la agende
+            if suggested_iso and entities.get("datetime_iso") in (None, "ANY"):
+                entities["datetime_iso"] = suggested_iso
         # -------------------------------------------
 
         # 6. Actualizar Contexto con nuevas entidades encontradas

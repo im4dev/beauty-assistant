@@ -38,3 +38,22 @@ async def init_db():
         # En producción podrías preferir usar Alembic
         # Pero para empezar, esto creará las tablas si no existen
         await conn.run_sync(Base.metadata.create_all)
+        if conn.dialect.name == "postgresql":
+            await _migrate(conn)
+
+
+async def _migrate(conn):
+    """Cambios de esquema sobre tablas ya existentes (create_all no los aplica)."""
+    from sqlalchemy import text
+
+    await conn.execute(text("ALTER TABLE salons ADD COLUMN IF NOT EXISTS business_hours TEXT"))
+
+    # La sesión pasó de clave wa_id a (wa_id, salon_id)
+    pk_cols = (await conn.execute(text("""
+        SELECT a.attname FROM pg_index i
+        JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+        WHERE i.indrelid = 'session_states'::regclass AND i.indisprimary
+    """))).scalars().all()
+    if "salon_id" not in pk_cols:
+        await conn.execute(text("ALTER TABLE session_states DROP CONSTRAINT session_states_pkey"))
+        await conn.execute(text("ALTER TABLE session_states ADD PRIMARY KEY (wa_id, salon_id)"))

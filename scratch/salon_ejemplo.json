@@ -1,0 +1,23 @@
+{
+  "name": "Barbería Ejemplo",
+  "wa_phone_number_id": "123456789012345",
+  "timezone": "America/Guayaquil",
+  "hours": {
+    "lunes": [["09:00", "13:00"], ["14:00", "19:00"]],
+    "martes": [["09:00", "13:00"], ["14:00", "19:00"]],
+    "miercoles": [["09:00", "13:00"], ["14:00", "19:00"]],
+    "jueves": [["09:00", "13:00"], ["14:00", "19:00"]],
+    "viernes": [["09:00", "13:00"], ["14:00", "19:00"]],
+    "sabado": [["09:00", "15:00"]],
+    "domingo": []
+  },
+  "stylists": [
+    {"name": "Carlos", "phone": "593990000101", "specialty": "Corte y barba"},
+    {"name": "Diego", "phone": "593990000102", "specialty": "Corte"}
+  ],
+  "services": [
+    {"name": "Corte de cabello", "category": "Barbería", "price": 8, "minutes": 30},
+    {"name": "Corte + barba", "category": "Barbería", "price": 12, "minutes": 45},
+    {"name": "Arreglo de barba", "category": "Barbería", "price": 5, "minutes": 20}
+  ]
+}

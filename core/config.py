@@ -11,6 +11,13 @@ class Settings(BaseSettings):
     WHATSAPP_PHONE_ID: str 
     WA_API_VERSION: str = "v24.0"  # Versión de la Graph API de Meta
 
+    # Plantillas de Meta para avisos fuera de la ventana de 24 h (ver docs/plantillas-whatsapp.md).
+    # Si están vacías se envía texto libre, que Meta solo entrega dentro de la ventana.
+    WA_TEMPLATE_LANG: str = "es"
+    WA_TEMPLATE_REMINDER: str = ""   # recordatorio de cita al cliente
+    WA_TEMPLATE_STYLIST: str = ""    # avisos de agenda al estilista
+    WA_TEMPLATE_OFFER: str = ""      # oferta de horario liberado (lista de espera / adelanto)
+
     # DeepSeek
     DEEPSEEK_API_KEY: str
     DEEPSEEK_MODEL: str = "deepseek-chat"

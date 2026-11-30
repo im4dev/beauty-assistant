@@ -18,7 +18,8 @@ class LLMService:
             history: str = "",
             context_services: str = "",
             current_step: str = "IDLE",
-            salon_timezone: str = "UTC"
+            salon_timezone: str = "UTC",
+            business_hours: str = ""
             ) -> dict:
         # Obtenemos el momento exacto de la consulta
         import zoneinfo
@@ -39,7 +40,7 @@ class LLMService:
                 {context_services if context_services else "No hay servicios cargados."}
 
                 REGLAS DEL NEGOCIO:
-                - Horario de atención: 9am a 5pm.
+                - Horario de atención: {business_hours or 'consultar con el salón'}. Los servicios deben terminar antes del cierre de cada tramo.
                 - FLUJO DE AGENDAMIENTO: 
                   1. Si el usuario quiere agendar pero no ha dicho si prefiere un "horario específico" o "el más cercano", DEBES PREGUNTAR: "¿Prefieres un horario específico o te agendo el más cercano?".
                   2. Si el usuario elige "el más cercano" o dice algo como "cuando tengas disponible" o "lo antes posible", pon "ANY" en el campo 'datetime_iso' de las entidades.

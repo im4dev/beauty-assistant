@@ -10,7 +10,6 @@ import logging
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-wa_client = WhatsAppClient()
 
 # ─── Verificación del webhook (Meta lo llama una vez al configurar) ───────────
 
@@ -135,8 +134,8 @@ async def process_message(phone_number_id: str, sender_phone: str, text: str):
                 salon_id=tenant.id,
             )
 
-            # 6. Enviar la respuesta por WhatsApp 🚀
+            # 6. Responder desde el mismo número del salón que recibió el mensaje 🚀
             if response_text:
-                await wa_client.send_text_message(sender_phone, response_text)
+                await WhatsAppClient(phone_number_id).send_text_message(sender_phone, response_text)
     except Exception:
         logger.exception(f"❌ Error procesando mensaje de {sender_phone}")

@@ -1,46 +1,66 @@
+from core.config import settings
 from services.whatsapp_client import WhatsAppClient
 
 
 class NotificationSender:
-    """Envía notificaciones por WhatsApp"""
-    
-    def __init__(self):
-        self.wa_client = WhatsAppClient()
-    
+    """Envía notificaciones por WhatsApp desde el número del salón"""
+
+    def __init__(self, salon=None):
+        """
+        Args:
+            salon: Salon que envía (usa su wa_phone_number_id y su nombre en las
+                plantillas). Sin salón se usa WHATSAPP_PHONE_ID.
+        """
+        self.salon_name = salon.name if salon else "el salón"
+        self.wa_client = WhatsAppClient(salon.wa_phone_number_id if salon else None)
+
     async def send_to_client(self, phone_number: str, message: str) -> bool:
         """
-        Envía un mensaje a un cliente por WhatsApp.
-        
-        Args:
-            phone_number: Número de teléfono del cliente
-            message: Mensaje a enviar
-        
+        Envía un mensaje de texto libre (solo llega dentro de la ventana de 24 h).
+
         Returns:
-            True si se envió exitosamente, False en caso contrario
+            True si Meta aceptó el mensaje, False en caso contrario
         """
         try:
-            await self.wa_client.send_text_message(phone_number, message)
-            return True
+            return await self.wa_client.send_text_message(phone_number, message) is not None
         except Exception as e:
             print(f"Error enviando mensaje a {phone_number}: {e}")
             return False
-    
+
+    async def _send(self, phone_number: str, message: str, template: str, params: list[str]) -> bool:
+        """
+        Envía con plantilla de Meta si está configurada (llega aunque la ventana de
+        24 h esté cerrada); si no, como texto libre.
+        """
+        if not template:
+            return await self.send_to_client(phone_number, message)
+        try:
+            result = await self.wa_client.send_template_message(
+                phone_number, template, params, settings.WA_TEMPLATE_LANG
+            )
+            return result is not None
+        except Exception as e:
+            print(f"Error enviando plantilla {template} a {phone_number}: {e}")
+            return False
+
     async def notify_waitlist_offer(
         self,
         phone_number: str,
         service_name: str,
         date_time: str,
-        stylist_name: str = None
+        stylist_name: str = None,
+        client_name: str = None
     ) -> bool:
         """
         Notifica a un cliente en lista de espera sobre un horario disponible.
-        
+
         Args:
             phone_number: Número del cliente
             service_name: Nombre del servicio
             date_time: Fecha y hora formateada
             stylist_name: Nombre del estilista (opcional)
-        
+            client_name: Nombre del cliente (opcional, para la plantilla)
+
         Returns:
             True si se envió exitosamente
         """
@@ -51,9 +71,51 @@ class NotificationSender:
             f"el {date_time}.\n\n"
             f"¿Te interesa agendarlo? Responde 'sí' para confirmar o 'no' para pasar."
         )
-        
-        return await self.send_to_client(phone_number, message)
-    
+        return await self._send(
+            phone_number, message, settings.WA_TEMPLATE_OFFER,
+            [client_name or "", self.salon_name, f"{service_name}{stylist_text} el {date_time}"]
+        )
+
+    async def notify_move_up_offer(
+        self,
+        phone_number: str,
+        client_name: str,
+        stylist_name: str,
+        current_time: str,
+        new_time: str
+    ) -> bool:
+        """Ofrece adelantar una cita flexible a un horario liberado más temprano."""
+        message = (
+            f"¡Hola {client_name}! 👋 Se liberó un espacio más temprano hoy con {stylist_name or 'tu estilista'} "
+            f"a las {new_time}.\n\n"
+            f"Actualmente tienes cita a las {current_time}. ¿Te gustaría adelantarla para las {new_time}?\n\n"
+            f"Responde *sí* para moverla o ignora este mensaje si prefieres tu horario actual."
+        )
+        return await self._send(
+            phone_number, message, settings.WA_TEMPLATE_OFFER,
+            [client_name or "", self.salon_name, f"adelantar tu cita de hoy de las {current_time} a las {new_time}"]
+        )
+
+    async def notify_client_reminder(
+        self,
+        phone_number: str,
+        client_name: str,
+        service_name: str,
+        when_text: str,
+        message: str
+    ) -> bool:
+        """
+        Recordatorio de cita al cliente.
+
+        Args:
+            when_text: Momento de la cita para la plantilla (ej: "mañana a las 15:00")
+            message: Texto libre equivalente, si no hay plantilla configurada
+        """
+        return await self._send(
+            phone_number, message, settings.WA_TEMPLATE_REMINDER,
+            [client_name or "", service_name or "tu servicio", self.salon_name, when_text]
+        )
+
     @staticmethod
     def appointment_confirmed_text(
         service_name: str,
@@ -87,19 +149,19 @@ class NotificationSender:
     ) -> bool:
         """
         Notifica confirmación de cita.
-        
+
         Args:
             phone_number: Número del cliente
             service_name: Nombre del servicio
             date_time: Fecha y hora formateada
             stylist_name: Nombre del estilista (opcional)
-        
+
         Returns:
             True si se envió exitosamente
         """
         message = self.appointment_confirmed_text(service_name, date_time, stylist_name)
         return await self.send_to_client(phone_number, message)
-    
+
     async def notify_appointment_cancelled(
         self,
         phone_number: str,
@@ -107,17 +169,17 @@ class NotificationSender:
     ) -> bool:
         """
         Notifica cancelación de cita.
-        
+
         Args:
             phone_number: Número del cliente
             date_time: Fecha y hora de la cita cancelada
-        
+
         Returns:
             True si se envió exitosamente
         """
         message = self.appointment_cancelled_text(date_time)
         return await self.send_to_client(phone_number, message)
-    
+
     async def notify_salon(
         self,
         salon_phone: str,
@@ -125,17 +187,25 @@ class NotificationSender:
     ) -> bool:
         """
         Notifica al salón sobre cambios importantes.
-        
+
         Args:
             salon_phone: Número de WhatsApp del salón
             message: Mensaje a enviar
-        
+
         Returns:
             True si se envió exitosamente
         """
         return await self.send_to_client(salon_phone, message)
 
     # --- NOTIFICACIONES PARA ESTILISTAS ---
+    # Los estilistas casi nunca le escriben al bot, así que su ventana de 24 h
+    # suele estar cerrada: todas usan la plantilla WA_TEMPLATE_STYLIST si existe.
+
+    async def _notify_stylist(self, phone_number, message, event, client_name, service_name, date_time) -> bool:
+        return await self._send(
+            phone_number, message, settings.WA_TEMPLATE_STYLIST,
+            [self.salon_name, event, client_name or "Cliente", service_name or "-", date_time]
+        )
 
     async def notify_stylist_new_appointment(
         self,
@@ -153,13 +223,14 @@ class NotificationSender:
             f"📅 Fecha: {date_time}\n\n"
             f"¡Prepárate! ✨"
         )
-        return await self.send_to_client(phone_number, message)
+        return await self._notify_stylist(phone_number, message, "nueva cita", client_name, service_name, date_time)
 
     async def notify_stylist_appointment_cancelled(
         self,
         phone_number: str,
         client_name: str,
-        date_time: str
+        date_time: str,
+        service_name: str = None
     ) -> bool:
         """Notifica al estilista sobre una cancelación."""
         if not phone_number: return False
@@ -169,14 +240,15 @@ class NotificationSender:
             f"📅 Fecha: {date_time}\n\n"
             f"Este horario ahora está disponible."
         )
-        return await self.send_to_client(phone_number, message)
+        return await self._notify_stylist(phone_number, message, "cita cancelada", client_name, service_name, date_time)
 
     async def notify_stylist_appointment_rescheduled(
         self,
         phone_number: str,
         client_name: str,
         old_date_time: str,
-        new_date_time: str
+        new_date_time: str,
+        service_name: str = None
     ) -> bool:
         """Notifica al estilista sobre una reprogramación."""
         if not phone_number: return False
@@ -187,7 +259,10 @@ class NotificationSender:
             f"📅 A: {new_date_time}\n\n"
             f"Favor de actualizar tu agenda."
         )
-        return await self.send_to_client(phone_number, message)
+        return await self._notify_stylist(
+            phone_number, message, "cita reprogramada", client_name, service_name,
+            f"{new_date_time} (antes {old_date_time})"
+        )
 
     async def notify_stylist_upcoming_appointment(
         self,
@@ -205,4 +280,4 @@ class NotificationSender:
             f"🕒 Hora: {date_time}\n\n"
             f"¡Casi es hora!"
         )
-        return await self.send_to_client(phone_number, message)
+        return await self._notify_stylist(phone_number, message, "cliente en 30 minutos", client_name, service_name, date_time)

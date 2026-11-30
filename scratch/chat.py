@@ -24,7 +24,13 @@ async def fake_send(self, to_phone: str, message: str):
     return {"fake": True}
 
 
+async def fake_template(self, to_phone: str, template_name: str, params: list[str], language: str = "es"):
+    print(f"\n\033[90m[WhatsApp plantilla {template_name} → {to_phone}]\033[0m\n{params}\n")
+    return {"fake": True}
+
+
 WhatsAppClient.send_text_message = fake_send
+WhatsAppClient.send_template_message = fake_template
 
 
 async def main():

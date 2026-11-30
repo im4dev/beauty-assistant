@@ -438,3 +438,37 @@ async def waitlist_response(
     except Exception as e:
         logger.error(f"Error procesando respuesta de lista de espera: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+# ─── Horario de atención del salón ────────────────────────────────────────────
+
+class BusinessHoursRequest(BaseModel):
+    # {"0": [["09:00", "12:00"], ["13:30", "17:00"]], ..., "6": []}  (0 = lunes)
+    hours: dict[str, List[List[str]]]
+
+
+@router.get("/salons/{salon_id}/hours", dependencies=[Depends(require_auth)])
+async def get_business_hours(salon_id: str, db: AsyncSession = Depends(get_db)):
+    from services.availability import DEFAULT_BUSINESS_HOURS, describe_business_hours
+
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+    hours = json.loads(salon.business_hours) if salon.business_hours else DEFAULT_BUSINESS_HOURS
+    return {"hours": hours, "summary": describe_business_hours(salon.business_hours)}
+
+
+@router.put("/salons/{salon_id}/hours", dependencies=[Depends(require_auth)])
+async def set_business_hours(salon_id: str, body: BusinessHoursRequest, db: AsyncSession = Depends(get_db)):
+    from services.availability import describe_business_hours, normalize_business_hours
+
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+    try:
+        clean = normalize_business_hours(body.hours)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+    salon.business_hours = json.dumps(clean)
+    await db.commit()
+    return {"hours": clean, "summary": describe_business_hours(salon.business_hours)}

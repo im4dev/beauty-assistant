@@ -21,6 +21,10 @@ class Salon(Base):
     # El ID que Meta nos da para identificar por qué número entró el mensaje
     wa_phone_number_id = Column(String(50), unique=True, index=True)
     timezone = Column(String(50), default="UTC")
+    # Horario semanal en JSON: {"0": [["09:00", "12:00"], ["13:30", "17:00"]], ...}
+    # (0 = lunes ... 6 = domingo; día ausente o lista vacía = cerrado).
+    # Si es NULL se usa services.availability.DEFAULT_BUSINESS_HOURS.
+    business_hours = Column(Text)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -115,9 +119,9 @@ class SessionState(Base):
     """Guarda el contexto de la conversación con el LLM"""
     __tablename__ = "session_states"
     
-    # wa_id es el ID del usuario en WhatsApp
+    # Un mismo cliente (wa_id) puede escribir a varios salones: una sesión por par
     wa_id = Column(String(50), primary_key=True)
-    salon_id = Column(UUID(as_uuid=True), ForeignKey("salons.id"), nullable=False)
+    salon_id = Column(UUID(as_uuid=True), ForeignKey("salons.id"), primary_key=True)
     
     # Aquí guardamos el JSON de la conversación o el estado (ej: 'WAITING_FOR_DATE')
     current_step = Column(String(50)) 

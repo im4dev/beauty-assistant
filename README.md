@@ -26,11 +26,16 @@ confirming anything.
 ## What it does
 
 - **Booking, rescheduling and cancelling** over WhatsApp, always with an explicit confirmation step.
-- **Availability checks** against business hours, active stylists and existing appointments; if the
-  requested time is taken it offers the free slots for that day.
+- **Availability checks** against each salon's weekly hours (several ranges per day, closed days),
+  active stylists and existing appointments; if the requested time is taken it offers the free slots
+  for that day. Hours are edited with `GET/PUT /api/salons/{id}/hours`.
 - **Waitlist**: when an appointment is cancelled, the freed slot is offered to the next client waiting.
-- **Reminders**: 24 h and 1 h before for the client, 30 min before for the stylist.
-- **Multi-salon**: each salon is resolved from the WhatsApp phone number that received the message.
+- **Reminders**: 24 h and 1 h before for the client, 30 min before for the stylist. They use Meta
+  message templates when configured, so they arrive outside the 24 h window
+  (see [docs/plantillas-whatsapp.md](docs/plantillas-whatsapp.md)).
+- **Multi-salon**: each salon is resolved from the WhatsApp phone number that received the message,
+  replies and notifications go out from that same number, and a client writing to two salons gets a
+  separate conversation with each.
 - **Dashboard** with login, appointments, stats and live updates (Server-Sent Events).
 
 ## How a message flows
@@ -67,6 +72,10 @@ DEEPSEEK_API_KEY=
 DATABASE_URL=postgresql+asyncpg://user:pass@host:5432/beauty
 DASHBOARD_USERNAME=
 DASHBOARD_PASSWORD=
+# optional, names of approved Meta templates (docs/plantillas-whatsapp.md)
+WA_TEMPLATE_REMINDER=
+WA_TEMPLATE_STYLIST=
+WA_TEMPLATE_OFFER=
 ```
 
 ```
