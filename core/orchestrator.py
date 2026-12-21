@@ -20,6 +20,7 @@ class Orchestrator:
         self.session_manager = SessionManager(db_session)
         self.llm = LLMService()
         self.notification_sender = NotificationSender()
+        self.last_step = None
 
     async def handle_message(self, phone_number: str, message_text: str, salon_id: str):
         intent = "UNKNOWN"
@@ -471,4 +472,5 @@ class Orchestrator:
         session.context_data = json.dumps(current_context)
         await self.db.commit()
 
+        self.last_step = session.current_step
         return response_message

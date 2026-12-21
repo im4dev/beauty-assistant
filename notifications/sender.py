@@ -71,10 +71,20 @@ class NotificationSender:
             f"el {date_time}.\n\n"
             f"¿Te interesa agendarlo? Responde 'sí' para confirmar o 'no' para pasar."
         )
-        return await self._send(
-            phone_number, message, settings.WA_TEMPLATE_OFFER,
-            [client_name or "", self.salon_name, f"{service_name}{stylist_text} el {date_time}"]
-        )
+        if settings.WA_TEMPLATE_OFFER:
+            return await self._send(
+                phone_number, message, settings.WA_TEMPLATE_OFFER,
+                [client_name or "", self.salon_name, f"{service_name}{stylist_text} el {date_time}"]
+            )
+        try:
+            return await self.wa_client.send_reply_buttons(
+                phone_number,
+                message,
+                [("confirm_yes", "Sí, la quiero"), ("confirm_no", "No, gracias")],
+            ) is not None
+        except Exception as e:
+            print(f"Error enviando botones de oferta a {phone_number}: {e}")
+            return False
 
     async def notify_move_up_offer(
         self,
@@ -91,10 +101,20 @@ class NotificationSender:
             f"Actualmente tienes cita a las {current_time}. ¿Te gustaría adelantarla para las {new_time}?\n\n"
             f"Responde *sí* para moverla o ignora este mensaje si prefieres tu horario actual."
         )
-        return await self._send(
-            phone_number, message, settings.WA_TEMPLATE_OFFER,
-            [client_name or "", self.salon_name, f"adelantar tu cita de hoy de las {current_time} a las {new_time}"]
-        )
+        if settings.WA_TEMPLATE_OFFER:
+            return await self._send(
+                phone_number, message, settings.WA_TEMPLATE_OFFER,
+                [client_name or "", self.salon_name, f"adelantar tu cita de hoy de las {current_time} a las {new_time}"]
+            )
+        try:
+            return await self.wa_client.send_reply_buttons(
+                phone_number,
+                message,
+                [("confirm_yes", "Sí, la quiero"), ("confirm_no", "No, gracias")],
+            ) is not None
+        except Exception as e:
+            print(f"Error enviando botones de adelanto a {phone_number}: {e}")
+            return False
 
     async def notify_client_reminder(
         self,

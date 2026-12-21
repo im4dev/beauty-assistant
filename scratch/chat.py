@@ -29,8 +29,15 @@ async def fake_template(self, to_phone: str, template_name: str, params: list[st
     return {"fake": True}
 
 
+async def fake_buttons(self, to_phone: str, body: str, buttons: list[tuple[str, str]]):
+    labels = " | ".join(f"[{title}]" for _, title in buttons)
+    print(f"\n\033[90m[WhatsApp botones → {to_phone}]\033[0m\n{body}\n  {labels}\n")
+    return {"fake": True}
+
+
 WhatsAppClient.send_text_message = fake_send
 WhatsAppClient.send_template_message = fake_template
+WhatsAppClient.send_reply_buttons = fake_buttons
 
 
 async def main():

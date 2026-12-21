@@ -25,6 +25,15 @@ class WhatsAppClient:
                 print(f"❌ Error enviando a WhatsApp ({self.phone_number_id}): {str(e)}")
                 return None
 
+    async def send_typing_indicator(self, message_id: str):
+        """Marca el mensaje como leído y muestra 'escribiendo...' (máx. 25 s o hasta responder)."""
+        return await self._post({
+            "messaging_product": "whatsapp",
+            "status": "read",
+            "message_id": message_id,
+            "typing_indicator": {"type": "text"},
+        })
+
     async def send_text_message(self, to_phone: str, message: str):
         """Texto libre: Meta solo lo entrega si el destinatario escribió en las últimas 24 h."""
         return await self._post({
@@ -33,6 +42,29 @@ class WhatsAppClient:
             "to": to_phone,
             "type": "text",
             "text": {"preview_url": False, "body": message},
+        })
+
+    async def send_reply_buttons(
+        self,
+        to_phone: str,
+        body: str,
+        buttons: list[tuple[str, str]],
+    ):
+        """Botones de respuesta rápida (máx. 3 botones, título máx. 20 caracteres)."""
+        formatted = [
+            {"type": "reply", "reply": {"id": btn_id, "title": title[:20]}}
+            for btn_id, title in buttons[:3]
+        ]
+        return await self._post({
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to_phone,
+            "type": "interactive",
+            "interactive": {
+                "type": "button",
+                "body": {"text": body[:1024]},
+                "action": {"buttons": formatted},
+            },
         })
 
     async def send_template_message(self, to_phone: str, template_name: str, params: list[str], language: str = "es"):

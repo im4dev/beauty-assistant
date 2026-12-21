@@ -93,9 +93,26 @@ async def receive_message(request: Request, background_tasks: BackgroundTasks):
             phone_number_id = value.get("metadata", {}).get("phone_number_id")
 
             for message in messages:
-                # Solo procesar mensajes de texto por ahora
-                if message.get("type") != "text":
-                    logger.info(f"Tipo de mensaje ignorado: {message.get('type')}")
+                msg_type = message.get("type")
+                text_body = None
+
+                if msg_type == "text":
+                    text_body = message.get("text", {}).get("body", "")
+                elif msg_type == "interactive":
+                    interactive = message.get("interactive", {})
+                    if interactive.get("type") == "button_reply":
+                        btn = interactive.get("button_reply", {})
+                        btn_id = btn.get("id", "")
+                        btn_title = btn.get("title", "")
+                        if btn_id == "confirm_yes":
+                            text_body = "Sí, confirmo"
+                        elif btn_id == "confirm_no":
+                            text_body = "No"
+                        else:
+                            text_body = btn_title
+
+                if not text_body:
+                    logger.info(f"Tipo de mensaje ignorado: {msg_type}")
                     continue
 
                 # REGLA DE ORO: Si el mensaje tiene más de 120 segundos, no lo proceses
@@ -111,13 +128,19 @@ async def receive_message(request: Request, background_tasks: BackgroundTasks):
                     process_message,
                     phone_number_id,
                     message["from"],
-                    message["text"]["body"],
+                    text_body,
+                    message.get("id"),
                 )
 
     return {"status": "ok"}
 
 
-async def process_message(phone_number_id: str, sender_phone: str, text: str):
+async def process_message(
+    phone_number_id: str,
+    sender_phone: str,
+    text: str,
+    message_id: str | None = None,
+):
     logger.info(f"Mensaje recibido de {sender_phone}: {text[:50]}")
     try:
         async with AsyncSessionLocal() as db_session:
@@ -125,6 +148,10 @@ async def process_message(phone_number_id: str, sender_phone: str, text: str):
             tenant = await resolve_tenant(phone_number_id, db_session)
             if not tenant:
                 return
+
+            wa_client = WhatsAppClient(phone_number_id)
+            if message_id:
+                await wa_client.send_typing_indicator(message_id)
 
             # 5. Pasar al orquestador para procesar
             orchestrator = Orchestrator(db_session)
@@ -136,6 +163,19 @@ async def process_message(phone_number_id: str, sender_phone: str, text: str):
 
             # 6. Responder desde el mismo número del salón que recibió el mensaje 🚀
             if response_text:
-                await WhatsAppClient(phone_number_id).send_text_message(sender_phone, response_text)
+                if orchestrator.last_step == "CONFIRMING_APPOINTMENT":
+                    await wa_client.send_reply_buttons(
+                        sender_phone,
+                        response_text,
+                        [("confirm_yes", "Sí, confirmar"), ("confirm_no", "No, cambiar")],
+                    )
+                elif orchestrator.last_step == "CONFIRMING_CANCELLATION":
+                    await wa_client.send_reply_buttons(
+                        sender_phone,
+                        response_text,
+                        [("confirm_yes", "Sí, cancelar"), ("confirm_no", "No, mantener")],
+                    )
+                else:
+                    await wa_client.send_text_message(sender_phone, response_text)
     except Exception:
         logger.exception(f"❌ Error procesando mensaje de {sender_phone}")
