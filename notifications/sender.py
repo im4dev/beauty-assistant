@@ -217,6 +217,32 @@ class NotificationSender:
         """
         return await self.send_to_client(salon_phone, message)
 
+    async def notify_owner_handoff(
+        self,
+        owner_phone: str,
+        client_name: str,
+        client_phone: str,
+        last_message: str,
+    ) -> bool:
+        """Alerta por WhatsApp a la dueña/asesor cuando un cliente activa modo asesor."""
+        if not owner_phone:
+            return False
+        snippet = " ".join((last_message or "").split())
+        if len(snippet) > 200:
+            snippet = snippet[:197] + "..."
+        message = (
+            f"🙋 *Modo asesor activado*\n\n"
+            f"👤 Cliente: {client_name} ({client_phone})\n"
+            f"💬 Mensaje: {snippet}\n\n"
+            f"Respóndele desde el panel de Agendita."
+        )
+        return await self._send(
+            owner_phone,
+            message,
+            settings.WA_TEMPLATE_STYLIST,
+            [self.salon_name, "solicita asesor", f"{client_name} ({client_phone})", snippet, "Responder en panel"],
+        )
+
     # --- NOTIFICACIONES PARA ESTILISTAS ---
     # Los estilistas casi nunca le escriben al bot, así que su ventana de 24 h
     # suele estar cerrada: todas usan la plantilla WA_TEMPLATE_STYLIST si existe.

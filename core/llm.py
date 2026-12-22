@@ -65,6 +65,7 @@ class LLMService:
                   - Nombre del servicio (duración): $Precio
                 - CONFIRM: El usuario acepta una propuesta o confirma datos (ej: "sí", "dale", "me parece bien", "perfecto", "agendala", "cámbiala").
                 - DECLINE: El usuario rechaza una propuesta, dice que no a algo que preguntaste o quiere abortar el proceso actual (ej: "no", "mejor no", "ahora no", "ya no quiero agendar").
+                - HUMAN_HANDOFF: El usuario pide hablar con una persona, asesor, dueña o humano, o plantea un reclamo o caso especial que el asistente no puede resolver (ej: "quiero hablar con alguien", "pásame con un asesor", "necesito atención humana").
                 - CHITCHAT: Conversación casual o fuera de tema.
                 - UNKNOWN: No se entiende la petición.
 

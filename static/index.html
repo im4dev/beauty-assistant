@@ -645,6 +645,294 @@
             font-weight: 500;
         }
 
+        /* ========== ADVISOR MODE MINI-CHAT ========== */
+        .advisor-section {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+            margin-top: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .advisor-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .advisor-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .advisor-count-badge {
+            display: none;
+            background: rgba(244, 184, 96, 0.22);
+            color: #9a6510;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .owner-phone-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .owner-phone-form label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .owner-phone-form input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            width: 170px;
+        }
+
+        .advisor-btn {
+            background: var(--secondary);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .advisor-btn:hover {
+            opacity: 0.9;
+        }
+
+        .advisor-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .advisor-btn.primary {
+            background: var(--primary-dark);
+        }
+
+        .advisor-btn.warning {
+            background: #c98624;
+        }
+
+        .advisor-btn.success {
+            background: #4e9241;
+        }
+
+        .advisor-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 16px;
+            min-height: 360px;
+        }
+
+        .conversations-list {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-y: auto;
+            max-height: 440px;
+            background: var(--bg-light);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .conv-card {
+            background: var(--bg-white);
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            text-align: left;
+            width: 100%;
+        }
+
+        .conv-card:hover {
+            border-color: var(--primary);
+        }
+
+        .conv-card.active {
+            border-color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+            background: #fff8f8;
+        }
+
+        .conv-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .conv-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-dark);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .conv-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .conv-badge.human {
+            background: rgba(244, 184, 96, 0.25);
+            color: #9a6510;
+        }
+
+        .conv-badge.bot {
+            background: #eef2f6;
+            color: var(--text-muted);
+        }
+
+        .conv-snippet {
+            font-size: 12px;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chat-panel {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            max-height: 440px;
+            overflow: hidden;
+            background: var(--bg-white);
+        }
+
+        .chat-panel-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-light);
+        }
+
+        .chat-peer {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .chat-peer-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #fcfcfb;
+        }
+
+        .chat-empty {
+            margin: auto;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .chat-bubble {
+            max-width: 78%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chat-bubble.client {
+            align-self: flex-start;
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+        }
+
+        .chat-bubble.bot {
+            align-self: flex-end;
+            background: #f3f4f6;
+            color: var(--text-dark);
+        }
+
+        .chat-bubble.advisor {
+            align-self: flex-end;
+            background: var(--secondary);
+            color: #fff;
+        }
+
+        .chat-meta {
+            font-size: 10px;
+            opacity: 0.72;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .chat-reply-form {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-white);
+        }
+
+        .chat-reply-form input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 820px) {
+            .advisor-grid {
+                grid-template-columns: 1fr;
+            }
+            .conversations-list {
+                max-height: 220px;
+            }
+            .chat-panel {
+                min-height: 320px;
+            }
+        }
+
         /* ========== RESPONSIVE ========== */
         @media (max-width: 1024px) {
             .header {
@@ -878,6 +1166,48 @@
                 <p>No hay citas para esta fecha.</p>
             </div>
         </div>
+
+        <!-- Modo Asesor: Mini-chat -->
+        <div class="advisor-section">
+            <div class="advisor-header">
+                <div class="advisor-title-group">
+                    <h2 class="section-title">💬 Conversaciones · Modo Asesor</h2>
+                    <span class="advisor-count-badge" id="advisorCountBadge">0 esperando asesor</span>
+                </div>
+                <form class="owner-phone-form" onsubmit="saveOwnerPhone(event)">
+                    <label for="ownerPhoneInput">WhatsApp de alertas</label>
+                    <input type="text" id="ownerPhoneInput" placeholder="593999999999">
+                    <button type="submit" class="advisor-btn primary" id="saveOwnerPhoneBtn">Guardar</button>
+                </form>
+            </div>
+
+            <div class="advisor-grid">
+                <div class="conversations-list" id="conversationsList">
+                    <div class="chat-empty">Cargando conversaciones...</div>
+                </div>
+
+                <div class="chat-panel">
+                    <div class="chat-panel-header">
+                        <div>
+                            <div class="chat-peer" id="chatPeerName">Selecciona una conversación</div>
+                            <div class="chat-peer-sub" id="chatPeerSub"></div>
+                        </div>
+                        <button type="button" class="advisor-btn warning" id="advisorToggleBtn" style="display: none;" onclick="toggleAdvisorMode()">
+                            🙋 Activar modo asesor
+                        </button>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-empty">Elige un chat de la izquierda para ver los mensajes o responder manualmente.</div>
+                    </div>
+
+                    <form class="chat-reply-form" id="chatReplyForm" onsubmit="sendAdvisorReply(event)">
+                        <input type="text" id="chatReplyInput" placeholder="Escribe una respuesta como asesor..." disabled>
+                        <button type="submit" class="advisor-btn" id="chatReplyBtn" disabled>Enviar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -970,6 +1300,12 @@
 
         function logout() {
             if (eventSource) eventSource.close();
+            if (advisorInterval) {
+                clearInterval(advisorInterval);
+                advisorInterval = null;
+            }
+            selectedWaId = null;
+            selectedHumanMode = false;
             localStorage.removeItem('username');
             localStorage.removeItem('token');
             localStorage.removeItem('authenticated');
@@ -981,6 +1317,279 @@
         }
 
         let eventSource = null;
+        let advisorInterval = null;
+        let selectedWaId = null;
+        let selectedHumanMode = false;
+
+        function startAdvisorPolling() {
+            if (advisorInterval) clearInterval(advisorInterval);
+            loadConversations();
+            advisorInterval = setInterval(() => {
+                if (!currentSalonId || !currentToken) return;
+                loadConversations(true);
+                if (selectedWaId) loadMessages(selectedWaId, true);
+            }, 4000);
+        }
+
+        async function loadConversations(silent = false) {
+            if (!currentSalonId || !currentToken) return;
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/salons/${currentSalonId}/conversations`,
+                    { headers: { 'Authorization': `Bearer ${currentToken}` } }
+                );
+                if (response.status === 401) return logout();
+                if (!response.ok) return;
+                const data = await response.json();
+
+                const ownerInput = document.getElementById('ownerPhoneInput');
+                if (!silent && document.activeElement !== ownerInput) {
+                    ownerInput.value = data.owner_phone || '';
+                }
+
+                const list = data.conversations || [];
+                const waitingCount = list.filter(c => c.human_mode).length;
+                const badge = document.getElementById('advisorCountBadge');
+                if (waitingCount > 0) {
+                    badge.textContent = `${waitingCount} esperando asesor`;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+
+                const container = document.getElementById('conversationsList');
+                container.innerHTML = '';
+
+                if (list.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'chat-empty';
+                    empty.textContent = 'Aún no hay conversaciones.';
+                    container.appendChild(empty);
+                    return;
+                }
+
+                list.forEach(conv => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'conv-card' + (conv.wa_id === selectedWaId ? ' active' : '');
+                    card.addEventListener('click', () => selectConversation(conv.wa_id));
+
+                    const top = document.createElement('div');
+                    top.className = 'conv-card-top';
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'conv-name';
+                    nameEl.textContent = conv.client_name || conv.wa_id;
+
+                    const stateEl = document.createElement('span');
+                    stateEl.className = 'conv-badge ' + (conv.human_mode ? 'human' : 'bot');
+                    stateEl.textContent = conv.human_mode ? '🙋 Asesor' : '🤖 Bot';
+
+                    top.appendChild(nameEl);
+                    top.appendChild(stateEl);
+
+                    const snippetEl = document.createElement('div');
+                    snippetEl.className = 'conv-snippet';
+                    snippetEl.textContent = conv.last_message || conv.wa_id;
+
+                    card.appendChild(top);
+                    card.appendChild(snippetEl);
+                    container.appendChild(card);
+
+                    if (conv.wa_id === selectedWaId) {
+                        selectedHumanMode = !!conv.human_mode;
+                        updateAdvisorToggleUI();
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading conversations:', error);
+            }
+        }
+
+        function updateAdvisorToggleUI() {
+            const btn = document.getElementById('advisorToggleBtn');
+            if (!selectedWaId) {
+                btn.style.display = 'none';
+                return;
+            }
+            btn.style.display = 'inline-block';
+            if (selectedHumanMode) {
+                btn.textContent = '🤖 Devolver al bot';
+                btn.className = 'advisor-btn success';
+            } else {
+                btn.textContent = '🙋 Activar modo asesor';
+                btn.className = 'advisor-btn warning';
+            }
+        }
+
+        async function selectConversation(waId) {
+            selectedWaId = waId;
+            document.getElementById('chatReplyInput').disabled = false;
+            document.getElementById('chatReplyBtn').disabled = false;
+            await loadMessages(waId, false);
+            loadConversations(true);
+        }
+
+        async function loadMessages(waId, silent = false) {
+            if (!currentSalonId || !currentToken || !waId) return;
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/salons/${currentSalonId}/conversations/${encodeURIComponent(waId)}/messages`,
+                    { headers: { 'Authorization': `Bearer ${currentToken}` } }
+                );
+                if (response.status === 401) return logout();
+                if (!response.ok) return;
+                const data = await response.json();
+
+                document.getElementById('chatPeerName').textContent = data.client_name || waId;
+                document.getElementById('chatPeerSub').textContent = waId;
+                selectedHumanMode = !!data.human_mode;
+                updateAdvisorToggleUI();
+
+                const box = document.getElementById('chatMessages');
+                const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
+                box.innerHTML = '';
+
+                const msgs = data.messages || [];
+                if (msgs.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'chat-empty';
+                    empty.textContent = 'Sin mensajes registrados todavía.';
+                    box.appendChild(empty);
+                    return;
+                }
+
+                msgs.forEach(m => {
+                    const bubble = document.createElement('div');
+                    const sender = ['client', 'bot', 'advisor'].includes(m.sender) ? m.sender : 'bot';
+                    bubble.className = `chat-bubble ${sender}`;
+                    bubble.textContent = m.body;
+
+                    const meta = document.createElement('span');
+                    meta.className = 'chat-meta';
+                    const roleLabel = sender === 'client' ? 'Cliente' : (sender === 'advisor' ? 'Asesor' : 'Bot');
+                    const ts = m.created_at ? new Date(m.created_at + (m.created_at.endsWith('Z') ? '' : 'Z')).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+                    meta.textContent = ts ? `${roleLabel} · ${ts}` : roleLabel;
+                    bubble.appendChild(meta);
+
+                    box.appendChild(bubble);
+                });
+
+                if (!silent || wasNearBottom) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+
+        async function toggleAdvisorMode() {
+            if (!currentSalonId || !selectedWaId) return;
+            const btn = document.getElementById('advisorToggleBtn');
+            btn.disabled = true;
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/salons/${currentSalonId}/conversations/${encodeURIComponent(selectedWaId)}/advisor-mode`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ enabled: !selectedHumanMode }),
+                    }
+                );
+                if (response.status === 401) return logout();
+                if (!response.ok) return;
+                const data = await response.json();
+                selectedHumanMode = !!data.human_mode;
+                updateAdvisorToggleUI();
+                loadConversations(true);
+            } catch (error) {
+                console.error('Error toggling advisor mode:', error);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function sendAdvisorReply(event) {
+            event.preventDefault();
+            if (!currentSalonId || !selectedWaId) return;
+            const input = document.getElementById('chatReplyInput');
+            const btn = document.getElementById('chatReplyBtn');
+            const message = input.value.trim();
+            if (!message) return;
+
+            btn.disabled = true;
+            input.disabled = true;
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/salons/${currentSalonId}/conversations/${encodeURIComponent(selectedWaId)}/reply`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ message }),
+                    }
+                );
+                if (response.status === 401) return logout();
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    alert(err.detail || 'No se pudo enviar el mensaje por WhatsApp');
+                    return;
+                }
+                input.value = '';
+                selectedHumanMode = true;
+                updateAdvisorToggleUI();
+                await loadMessages(selectedWaId, false);
+                loadConversations(true);
+            } catch (error) {
+                console.error('Error sending reply:', error);
+                alert('Error de red al enviar el mensaje');
+            } finally {
+                btn.disabled = false;
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        async function saveOwnerPhone(event) {
+            event.preventDefault();
+            if (!currentSalonId) return;
+            const input = document.getElementById('ownerPhoneInput');
+            const btn = document.getElementById('saveOwnerPhoneBtn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/salons/${currentSalonId}/owner-phone`,
+                    {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ owner_phone: input.value.trim() || null }),
+                    }
+                );
+                if (response.status === 401) return logout();
+                if (response.ok) {
+                    const data = await response.json();
+                    input.value = data.owner_phone || '';
+                    btn.textContent = 'Guardado ✓';
+                    setTimeout(() => { btn.textContent = 'Guardar'; }, 1500);
+                } else {
+                    btn.textContent = 'Guardar';
+                }
+            } catch (error) {
+                console.error('Error saving owner phone:', error);
+                btn.textContent = 'Guardar';
+            } finally {
+                btn.disabled = false;
+            }
+        }
 
         window.addEventListener('load', () => {
             const authenticated = localStorage.getItem('authenticated');
@@ -1017,6 +1626,7 @@
                     currentSalonId = selector.value;
                     loadStats();
                     connectSSE();
+                    startAdvisorPolling();
                 } else {
                     selector.innerHTML = '<option value="">No hay salones disponibles</option>';
                 }
@@ -1028,10 +1638,20 @@
 
         function changeSalon() {
             currentSalonId = document.getElementById('salonSelector').value;
+            selectedWaId = null;
+            selectedHumanMode = false;
+            document.getElementById('chatPeerName').textContent = 'Selecciona una conversación';
+            document.getElementById('chatPeerSub').textContent = '';
+            document.getElementById('chatReplyInput').disabled = true;
+            document.getElementById('chatReplyBtn').disabled = true;
+            document.getElementById('advisorToggleBtn').style.display = 'none';
+            const box = document.getElementById('chatMessages');
+            box.innerHTML = '<div class="chat-empty">Elige un chat de la izquierda para ver los mensajes o responder manualmente.</div>';
             if (currentSalonId) {
                 loadStats();
                 if (eventSource) eventSource.close();
                 connectSSE();
+                startAdvisorPolling();
             }
         }
 

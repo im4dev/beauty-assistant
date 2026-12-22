@@ -25,6 +25,7 @@ class Salon(Base):
     # (0 = lunes ... 6 = domingo; día ausente o lista vacía = cerrado).
     # Si es NULL se usa services.availability.DEFAULT_BUSINESS_HOURS.
     business_hours = Column(Text)
+    owner_phone = Column(String(50), nullable=True)  # WhatsApp de la dueña/asesor para alertas
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -126,7 +127,21 @@ class SessionState(Base):
     # Aquí guardamos el JSON de la conversación o el estado (ej: 'WAITING_FOR_DATE')
     current_step = Column(String(50)) 
     context_data = Column(Text) # JSON string con datos temporales de la cita
+    human_mode = Column(Boolean, default=False, nullable=False)
+    human_mode_updated_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ChatMessage(Base):
+    """Historial persistente de mensajes (cliente, bot y asesor) para el mini-chat del panel."""
+    __tablename__ = "chat_messages"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    salon_id = Column(UUID(as_uuid=True), ForeignKey("salons.id"), nullable=False, index=True)
+    wa_id = Column(String(50), nullable=False, index=True)
+    sender = Column(String(20), nullable=False)  # "client" | "bot" | "advisor"
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
 class Service(Base):
     __tablename__ = "services"

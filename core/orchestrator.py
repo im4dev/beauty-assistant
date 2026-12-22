@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
-from core.session import SessionManager
+from core.session import SessionManager, is_human_mode_active, is_return_to_bot_command
 from core.llm import LLMService
 from datetime import datetime, timedelta
 from services.availability import AvailabilityService, describe_business_hours
@@ -11,7 +11,18 @@ from appointments.waitlist import WaitlistManager
 from notifications.sender import NotificationSender
 import json
 
-from db.models import Appointment, AppointmentStatus, Client, Service, Stylist, Salon, Waitlist, WaitlistRequestType, WaitlistStatus
+from db.models import (
+    Appointment,
+    AppointmentStatus,
+    ChatMessage,
+    Client,
+    Service,
+    Stylist,
+    Salon,
+    Waitlist,
+    WaitlistRequestType,
+    WaitlistStatus,
+)
 import zoneinfo
 
 class Orchestrator:
@@ -45,6 +56,40 @@ class Orchestrator:
 
         now = datetime.now(salon_tz)
 
+        # Persistir mensaje entrante del cliente para el mini-chat del panel
+        self.db.add(ChatMessage(
+            salon_id=salon_id,
+            wa_id=phone_number,
+            sender="client",
+            body=message_text,
+        ))
+
+        # --- MODO ASESOR (pausa del bot) ---
+        if session.human_mode:
+            if is_return_to_bot_command(message_text):
+                session.human_mode = False
+                session.human_mode_updated_at = None
+                session.current_step = "IDLE"
+                reply = "¡Listo! Ya volví a atenderte 😊 ¿En qué te puedo ayudar?"
+                self.db.add(ChatMessage(
+                    salon_id=salon_id,
+                    wa_id=phone_number,
+                    sender="bot",
+                    body=reply,
+                ))
+                await self.db.commit()
+                self.last_step = "IDLE"
+                return reply
+            if is_human_mode_active(session):
+                session.human_mode_updated_at = datetime.utcnow()
+                await self.db.commit()
+                self.last_step = "HUMAN_HANDOFF"
+                return None
+            # Expiró el timeout de inactividad: reactivar el bot automáticamente
+            session.human_mode = False
+            session.human_mode_updated_at = None
+            session.current_step = "IDLE"
+
         # 2. FLUJO DE REGISTRO (Si no existe el cliente)
         if not client:
             # Usamos el LLM para ver si el usuario se está presentando
@@ -58,6 +103,31 @@ class Orchestrator:
                 salon_timezone=salon_tz_str,
                 business_hours=business_hours_text
             )
+            if analysis.get("intent") == "HUMAN_HANDOFF":
+                session.human_mode = True
+                session.human_mode_updated_at = datetime.utcnow()
+                session.current_step = "IDLE"
+                handoff_reply = (
+                    "Te paso con un asesor del salón 💛 En un momento te respondemos por aquí mismo. "
+                    "(Si quieres volver al asistente automático, escribe *volver al bot*)."
+                )
+                if salon and salon.owner_phone:
+                    try:
+                        await NotificationSender(salon).notify_owner_handoff(
+                            salon.owner_phone, phone_number, phone_number, message_text
+                        )
+                    except Exception as e:
+                        print(f"❌ Error alertando al asesor: {e}")
+                self.db.add(ChatMessage(
+                    salon_id=salon_id,
+                    wa_id=phone_number,
+                    sender="bot",
+                    body=handoff_reply,
+                ))
+                await self.db.commit()
+                self.last_step = "HUMAN_HANDOFF"
+                return handoff_reply
+
             extracted_name = analysis.get("entities", {}).get("name")
             
             if extracted_name:
@@ -78,11 +148,27 @@ class Orchestrator:
                         {"role": "assistant", "content": response_message},
                     ])[-10:]
                     session.context_data = json.dumps(context)
+                    self.db.add(ChatMessage(
+                        salon_id=salon_id,
+                        wa_id=phone_number,
+                        sender="bot",
+                        body=response_message,
+                    ))
                     await self.db.commit()
+                    self.last_step = session.current_step
                     return response_message
             else:
                 # Si no se pudo extraer un nombre, preguntamos amablemente
-                return "¡Hola! ✨ Bienvenido. No te tengo en mis registros, ¿cómo te llamas?"
+                ask_name = "¡Hola! ✨ Bienvenido. No te tengo en mis registros, ¿cómo te llamas?"
+                self.db.add(ChatMessage(
+                    salon_id=salon_id,
+                    wa_id=phone_number,
+                    sender="bot",
+                    body=ask_name,
+                ))
+                await self.db.commit()
+                self.last_step = session.current_step
+                return ask_name
 
 
         # --- NEW: SEARCH ACTIVE APPOINTMENT ---
@@ -164,6 +250,39 @@ class Orchestrator:
         intent = analysis.get("intent", "UNKNOWN")
         entities = analysis.get("entities", {})
         response_message = analysis.get("response_message", "Lo siento, hubo un pequeño problema técnico. ¿Me puedes repetir?")
+
+        # --- MODO ASESOR (derivación solicitada por el cliente) ---
+        if intent == "HUMAN_HANDOFF":
+            session.human_mode = True
+            session.human_mode_updated_at = datetime.utcnow()
+            session.current_step = "IDLE"
+            response_message = (
+                "Te paso con un asesor del salón 💛 En un momento te respondemos por aquí mismo. "
+                "(Si quieres volver al asistente automático, escribe *volver al bot*)."
+            )
+            if salon and salon.owner_phone:
+                try:
+                    await NotificationSender(salon).notify_owner_handoff(
+                        salon.owner_phone,
+                        client.name or phone_number,
+                        phone_number,
+                        message_text,
+                    )
+                except Exception as e:
+                    print(f"❌ Error alertando al asesor: {e}")
+
+            history_list.append({"role": "assistant", "content": response_message})
+            current_context["last_messages"] = history_list[-10:]
+            session.context_data = json.dumps(current_context)
+            self.db.add(ChatMessage(
+                salon_id=salon_id,
+                wa_id=phone_number,
+                sender="bot",
+                body=response_message,
+            ))
+            await self.db.commit()
+            self.last_step = "HUMAN_HANDOFF"
+            return response_message
 
         # --- LÓGICA TWO-PASS PARA DISPONIBILIDAD ---
         dt_iso = entities.get("datetime_iso") or current_context.get("datetime_iso")
@@ -470,6 +589,13 @@ class Orchestrator:
         current_context["last_messages"] = history_list[-10:]
 
         session.context_data = json.dumps(current_context)
+        if response_message:
+            self.db.add(ChatMessage(
+                salon_id=salon_id,
+                wa_id=phone_number,
+                sender="bot",
+                body=response_message,
+            ))
         await self.db.commit()
 
         self.last_step = session.current_step

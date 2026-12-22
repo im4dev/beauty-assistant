@@ -1,5 +1,8 @@
 from fastapi import APIRouter, Request, HTTPException, Query, BackgroundTasks
+from sqlalchemy import select
 from core.orchestrator import Orchestrator
+from core.session import is_human_mode_active, is_return_to_bot_command
+from db.models import SessionState
 from webhooks.verify import verify_signature
 from tenants.resolver import resolve_tenant
 from services.whatsapp_client import WhatsAppClient
@@ -151,7 +154,20 @@ async def process_message(
 
             wa_client = WhatsAppClient(phone_number_id)
             if message_id:
-                await wa_client.send_typing_indicator(message_id)
+                session_res = await db_session.execute(
+                    select(SessionState).where(
+                        SessionState.wa_id == sender_phone,
+                        SessionState.salon_id == tenant.id,
+                    )
+                )
+                existing_session = session_res.scalar_one_or_none()
+                paused = (
+                    existing_session is not None
+                    and is_human_mode_active(existing_session)
+                    and not is_return_to_bot_command(text)
+                )
+                if not paused:
+                    await wa_client.send_typing_indicator(message_id)
 
             # 5. Pasar al orquestador para procesar
             orchestrator = Orchestrator(db_session)

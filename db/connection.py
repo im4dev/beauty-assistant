@@ -47,6 +47,9 @@ async def _migrate(conn):
     from sqlalchemy import text
 
     await conn.execute(text("ALTER TABLE salons ADD COLUMN IF NOT EXISTS business_hours TEXT"))
+    await conn.execute(text("ALTER TABLE salons ADD COLUMN IF NOT EXISTS owner_phone VARCHAR(50)"))
+    await conn.execute(text("ALTER TABLE session_states ADD COLUMN IF NOT EXISTS human_mode BOOLEAN NOT NULL DEFAULT FALSE"))
+    await conn.execute(text("ALTER TABLE session_states ADD COLUMN IF NOT EXISTS human_mode_updated_at TIMESTAMP"))
 
     # La sesión pasó de clave wa_id a (wa_id, salon_id)
     pk_cols = (await conn.execute(text("""

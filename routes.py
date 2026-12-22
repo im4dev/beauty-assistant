@@ -10,10 +10,22 @@ import asyncio
 import hashlib
 import hmac
 import json
+import re
 import time
 from db.connection import AsyncSessionLocal
-from db.models import Appointment, Salon, Client, Stylist, AppointmentStatus, Waitlist
+from db.models import (
+    Appointment,
+    AppointmentStatus,
+    ChatMessage,
+    Client,
+    Salon,
+    SessionState,
+    Stylist,
+    Waitlist,
+)
 from core.config import settings
+from core.session import is_human_mode_active
+from services.whatsapp_client import WhatsAppClient
 import logging
 
 logger = logging.getLogger(__name__)
@@ -472,3 +484,253 @@ async def set_business_hours(salon_id: str, body: BusinessHoursRequest, db: Asyn
     salon.business_hours = json.dumps(clean)
     await db.commit()
     return {"hours": clean, "summary": describe_business_hours(salon.business_hours)}
+
+
+# ─── Modo Asesor: conversaciones, toggle y respuesta desde el panel ───────────
+
+class AdvisorModeRequest(BaseModel):
+    enabled: bool
+
+
+class AdvisorReplyRequest(BaseModel):
+    message: str
+
+
+class OwnerPhoneRequest(BaseModel):
+    owner_phone: str | None = None
+
+
+@router.get("/salons/{salon_id}/conversations", dependencies=[Depends(require_auth)])
+async def get_conversations(salon_id: str, db: AsyncSession = Depends(get_db)):
+    """Lista conversaciones recientes del salón con su estado de modo asesor."""
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+
+    sessions_res = await db.execute(
+        select(SessionState).where(SessionState.salon_id == salon_id)
+    )
+    sessions = sessions_res.scalars().all()
+
+    clients_res = await db.execute(
+        select(Client).where(Client.salon_id == salon_id)
+    )
+    clients_by_wa = {c.wa_id: c.name for c in clients_res.scalars().all()}
+
+    msgs_res = await db.execute(
+        select(ChatMessage)
+        .where(ChatMessage.salon_id == salon_id)
+        .order_by(ChatMessage.created_at.desc())
+    )
+    latest_by_wa: dict[str, ChatMessage] = {}
+    for m in msgs_res.scalars().all():
+        if m.wa_id not in latest_by_wa:
+            latest_by_wa[m.wa_id] = m
+
+    now = datetime.utcnow()
+    dirty = False
+    conversations = []
+    seen_wa = set()
+
+    for s in sessions:
+        seen_wa.add(s.wa_id)
+        active = is_human_mode_active(s, now)
+        if s.human_mode and not active:
+            s.human_mode = False
+            s.human_mode_updated_at = None
+            dirty = True
+
+        last_msg = latest_by_wa.get(s.wa_id)
+        last_at = last_msg.created_at if last_msg else s.updated_at
+        conversations.append({
+            "wa_id": s.wa_id,
+            "client_name": clients_by_wa.get(s.wa_id) or s.wa_id,
+            "human_mode": active,
+            "last_message": last_msg.body if last_msg else "",
+            "last_sender": last_msg.sender if last_msg else None,
+            "last_message_at": last_at.isoformat() if last_at else None,
+        })
+
+    for wa_id, last_msg in latest_by_wa.items():
+        if wa_id in seen_wa:
+            continue
+        conversations.append({
+            "wa_id": wa_id,
+            "client_name": clients_by_wa.get(wa_id) or wa_id,
+            "human_mode": False,
+            "last_message": last_msg.body,
+            "last_sender": last_msg.sender,
+            "last_message_at": last_msg.created_at.isoformat() if last_msg.created_at else None,
+        })
+
+    if dirty:
+        await db.commit()
+
+    conversations.sort(
+        key=lambda c: (1 if c["human_mode"] else 0, c["last_message_at"] or ""),
+        reverse=True,
+    )
+
+    return {
+        "owner_phone": salon.owner_phone,
+        "conversations": conversations,
+    }
+
+
+@router.get("/salons/{salon_id}/conversations/{wa_id}/messages", dependencies=[Depends(require_auth)])
+async def get_conversation_messages(
+    salon_id: str,
+    wa_id: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Obtiene los últimos 50 mensajes de una conversación."""
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+
+    client_res = await db.execute(
+        select(Client).where(Client.salon_id == salon_id, Client.wa_id == wa_id)
+    )
+    client = client_res.scalars().first()
+
+    session_res = await db.execute(
+        select(SessionState).where(SessionState.salon_id == salon_id, SessionState.wa_id == wa_id)
+    )
+    session = session_res.scalar_one_or_none()
+    human_mode = is_human_mode_active(session) if session else False
+    if session and session.human_mode and not human_mode:
+        session.human_mode = False
+        session.human_mode_updated_at = None
+        await db.commit()
+
+    msgs_res = await db.execute(
+        select(ChatMessage)
+        .where(ChatMessage.salon_id == salon_id, ChatMessage.wa_id == wa_id)
+        .order_by(ChatMessage.created_at.desc())
+        .limit(50)
+    )
+    msgs = list(reversed(msgs_res.scalars().all()))
+
+    return {
+        "wa_id": wa_id,
+        "client_name": (client.name if client and client.name else wa_id),
+        "human_mode": human_mode,
+        "messages": [
+            {
+                "id": str(m.id),
+                "sender": m.sender,
+                "body": m.body,
+                "created_at": m.created_at.isoformat() if m.created_at else None,
+            }
+            for m in msgs
+        ],
+    }
+
+
+@router.post("/salons/{salon_id}/conversations/{wa_id}/advisor-mode", dependencies=[Depends(require_auth)])
+async def set_advisor_mode(
+    salon_id: str,
+    wa_id: str,
+    body: AdvisorModeRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Activa o desactiva manualmente el modo asesor para un cliente."""
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+
+    session_res = await db.execute(
+        select(SessionState).where(SessionState.salon_id == salon_id, SessionState.wa_id == wa_id)
+    )
+    session = session_res.scalar_one_or_none()
+    if not session:
+        session = SessionState(
+            wa_id=wa_id,
+            salon_id=salon_id,
+            current_step="IDLE",
+            context_data="{}",
+        )
+        db.add(session)
+
+    if body.enabled:
+        session.human_mode = True
+        session.human_mode_updated_at = datetime.utcnow()
+    else:
+        session.human_mode = False
+        session.human_mode_updated_at = None
+        session.current_step = "IDLE"
+
+    await db.commit()
+    return {"wa_id": wa_id, "human_mode": session.human_mode}
+
+
+@router.post("/salons/{salon_id}/conversations/{wa_id}/reply", dependencies=[Depends(require_auth)])
+async def reply_as_advisor(
+    salon_id: str,
+    wa_id: str,
+    body: AdvisorReplyRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Envía una respuesta manual desde el número del salón y mantiene activo el modo asesor."""
+    clean_msg = body.message.strip()
+    if not clean_msg:
+        raise HTTPException(status_code=422, detail="El mensaje no puede estar vacío")
+
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+
+    wa_result = await WhatsAppClient(salon.wa_phone_number_id).send_text_message(wa_id, clean_msg)
+    if wa_result is None:
+        raise HTTPException(status_code=502, detail="No se pudo enviar el mensaje por WhatsApp")
+
+    session_res = await db.execute(
+        select(SessionState).where(SessionState.salon_id == salon_id, SessionState.wa_id == wa_id)
+    )
+    session = session_res.scalar_one_or_none()
+    if not session:
+        session = SessionState(
+            wa_id=wa_id,
+            salon_id=salon_id,
+            current_step="IDLE",
+            context_data="{}",
+        )
+        db.add(session)
+
+    session.human_mode = True
+    session.human_mode_updated_at = datetime.utcnow()
+
+    chat_msg = ChatMessage(
+        salon_id=salon_id,
+        wa_id=wa_id,
+        sender="advisor",
+        body=clean_msg,
+    )
+    db.add(chat_msg)
+    await db.commit()
+    await db.refresh(chat_msg)
+
+    return {
+        "id": str(chat_msg.id),
+        "sender": "advisor",
+        "body": chat_msg.body,
+        "created_at": chat_msg.created_at.isoformat() if chat_msg.created_at else None,
+        "human_mode": True,
+    }
+
+
+@router.put("/salons/{salon_id}/owner-phone", dependencies=[Depends(require_auth)])
+async def set_owner_phone(
+    salon_id: str,
+    body: OwnerPhoneRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Guarda el WhatsApp donde se reciben alertas cuando un cliente pide asesor."""
+    salon = await db.get(Salon, salon_id)
+    if not salon:
+        raise HTTPException(status_code=404, detail="Salón no encontrado")
+
+    cleaned = re.sub(r"\D", "", body.owner_phone or "") or None
+    salon.owner_phone = cleaned
+    await db.commit()
+    return {"owner_phone": salon.owner_phone}

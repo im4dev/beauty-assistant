@@ -62,7 +62,10 @@ async def main():
             reply = await Orchestrator(db).handle_message(
                 phone_number=phone, message_text=text, salon_id=salon.id
             )
-        print(f"\n\033[95mbot>\033[0m {reply}\n")
+        if reply is None:
+            print("\n\033[90m[bot en pausa — modo asesor activo]\033[0m\n")
+        else:
+            print(f"\n\033[95mbot>\033[0m {reply}\n")
 
 
 if __name__ == "__main__":
