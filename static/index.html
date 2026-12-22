@@ -933,6 +933,124 @@
             }
         }
 
+        /* ========== GOOGLE BUTTON & ADMIN SECTION ========== */
+        .google-login-wrap {
+            display: none;
+            margin-bottom: 18px;
+        }
+
+        .google-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .google-btn:hover {
+            border-color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .salon-static-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-dark);
+        }
+
+        .admin-section {
+            display: none;
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+            margin-top: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .admin-forms {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 16px 0 20px;
+        }
+
+        .admin-form-card {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .admin-form-card h3 {
+            font-size: 14px;
+            color: var(--secondary);
+        }
+
+        .admin-form-card input,
+        .admin-form-card select {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--bg-white);
+        }
+
+        .admin-msg {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .admin-users-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .admin-users-table th,
+        .admin-users-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .admin-users-table th {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
         /* ========== RESPONSIVE ========== */
         @media (max-width: 1024px) {
             .header {
@@ -1057,6 +1175,15 @@
                 <div class="logo">Beauty</div>
                 <p>Assistant Dashboard</p>
             </div>
+            <div class="google-login-wrap" id="googleLoginWrap">
+                <a href="/api/auth/google/login" class="google-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
+                    </svg>
+                    <span>Continuar con Google</span>
+                </a>
+                <div class="login-divider">o acceso admin</div>
+            </div>
             <form id="loginForm" onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="username">Usuario</label>
@@ -1082,6 +1209,7 @@
                     <select id="salonSelector" onchange="changeSalon()">
                         <option value="">Cargando salones...</option>
                     </select>
+                    <span class="salon-static-name" id="salonStaticName" style="display: none;"></span>
                 </div>
             </div>
             <div class="header-right">
@@ -1208,12 +1336,57 @@
                 </div>
             </div>
         </div>
+
+        <!-- Administración (solo admin) -->
+        <div class="admin-section" id="adminSection">
+            <h2 class="section-title">🔐 Administración · Salones y Cuentas</h2>
+            <div class="admin-forms">
+                <form class="admin-form-card" onsubmit="adminCreateUser(event)">
+                    <h3>Autorizar correo Gmail</h3>
+                    <input type="email" id="adminUserEmail" placeholder="duena@gmail.com" required>
+                    <select id="adminUserRole" onchange="document.getElementById('adminUserSalon').style.display = this.value === 'owner' ? 'block' : 'none'">
+                        <option value="owner">Owner (un salón)</option>
+                        <option value="admin">Admin (todos los salones)</option>
+                    </select>
+                    <select id="adminUserSalon">
+                        <option value="">Selecciona un salón...</option>
+                    </select>
+                    <button type="submit" class="advisor-btn primary">Autorizar</button>
+                    <div class="admin-msg" id="adminUserMsg"></div>
+                </form>
+
+                <form class="admin-form-card" onsubmit="adminCreateSalon(event)">
+                    <h3>Crear salón</h3>
+                    <input type="text" id="adminSalonName" placeholder="Nombre del salón" required>
+                    <input type="text" id="adminSalonPhoneId" placeholder="wa_phone_number_id de Meta" required>
+                    <input type="text" id="adminSalonOwnerPhone" placeholder="WhatsApp de alertas (opcional)">
+                    <button type="submit" class="advisor-btn">Crear salón</button>
+                    <div class="admin-msg" id="adminSalonMsg"></div>
+                </form>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="admin-users-table">
+                    <thead>
+                        <tr>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Salón</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <script>
         const API_BASE = window.location.origin;
         let currentSalonId = null;
         let currentToken = null;
+        let currentRole = null;
 
         function showError(message) {
             const errorDiv = document.getElementById('errorMessage');
@@ -1262,11 +1435,7 @@
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('authenticated', 'true');
 
-                document.getElementById('loginWrapper').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'block';
-
-                setToday();
-                loadSalons();
+                await enterDashboard();
             } catch (error) {
                 showError(error.message);
             } finally {
@@ -1311,6 +1480,8 @@
             localStorage.removeItem('authenticated');
             currentSalonId = null;
             currentToken = null;
+            currentRole = null;
+            document.getElementById('adminSection').style.display = 'none';
             document.getElementById('loginWrapper').style.display = 'flex';
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('loginForm').reset();
@@ -1591,16 +1762,185 @@
             }
         }
 
-        window.addEventListener('load', () => {
-            const authenticated = localStorage.getItem('authenticated');
-            if (authenticated) {
+        window.addEventListener('load', async () => {
+            // Procesar respuesta de Google OAuth2 en el hash (#token=... o #auth_error=...)
+            if (window.location.hash) {
+                const hashParams = new URLSearchParams(window.location.hash.slice(1));
+                const oauthToken = hashParams.get('token');
+                const authError = hashParams.get('auth_error');
+                if (oauthToken || authError) {
+                    history.replaceState(null, '', window.location.pathname);
+                }
+                if (oauthToken) {
+                    currentToken = oauthToken;
+                    localStorage.setItem('token', oauthToken);
+                    localStorage.setItem('authenticated', 'true');
+                } else if (authError) {
+                    const messages = {
+                        unauthorized: 'Este correo aún no tiene un salón asignado.',
+                        invalid_state: 'Sesión de Google expirada, intenta de nuevo.',
+                        google_error: 'No se pudo validar tu cuenta con Google.',
+                    };
+                    showError(messages[authError] || 'No se pudo iniciar sesión con Google.');
+                }
+            }
+
+            // Mostrar botón de Google solo si está configurado en el servidor
+            try {
+                const cfgRes = await fetch(`${API_BASE}/api/auth/config`);
+                if (cfgRes.ok) {
+                    const cfg = await cfgRes.json();
+                    if (cfg.google_enabled) {
+                        document.getElementById('googleLoginWrap').style.display = 'block';
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading auth config:', e);
+            }
+
+            if (localStorage.getItem('authenticated') && localStorage.getItem('token')) {
                 currentToken = localStorage.getItem('token');
-                document.getElementById('loginWrapper').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'block';
-                setToday();
-                loadSalons();
+                await enterDashboard();
             }
         });
+
+        async function enterDashboard() {
+            try {
+                const meRes = await fetch(`${API_BASE}/api/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+                if (!meRes.ok) return logout();
+                const me = await meRes.json();
+                currentRole = me.role;
+
+                document.getElementById('loginWrapper').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('adminSection').style.display = currentRole === 'admin' ? 'block' : 'none';
+
+                setToday();
+                await loadSalons();
+                if (currentRole === 'admin') {
+                    loadAdminUsers();
+                }
+            } catch (error) {
+                console.error('Error entering dashboard:', error);
+                logout();
+            }
+        }
+
+        async function loadAdminUsers() {
+            if (currentRole !== 'admin') return;
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+                if (res.status === 401) return logout();
+                if (!res.ok) return;
+                const data = await res.json();
+                const tbody = document.getElementById('adminUsersBody');
+                tbody.innerHTML = '';
+
+                (data.users || []).forEach(u => {
+                    const tr = document.createElement('tr');
+                    const tdEmail = document.createElement('td');
+                    tdEmail.textContent = u.email;
+                    const tdRole = document.createElement('td');
+                    tdRole.textContent = u.role;
+                    const tdSalon = document.createElement('td');
+                    tdSalon.textContent = u.salon_name || (u.role === 'admin' ? 'Todos' : '-');
+                    const tdStatus = document.createElement('td');
+                    tdStatus.textContent = u.is_active ? 'Activo' : 'Inactivo';
+                    const tdAct = document.createElement('td');
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'advisor-btn ' + (u.is_active ? 'warning' : 'success');
+                    btn.textContent = u.is_active ? 'Desactivar' : 'Activar';
+                    btn.addEventListener('click', () => adminToggleUser(u.id, !u.is_active));
+                    tdAct.appendChild(btn);
+
+                    tr.append(tdEmail, tdRole, tdSalon, tdStatus, tdAct);
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                console.error('Error loading admin users:', error);
+            }
+        }
+
+        async function adminCreateUser(event) {
+            event.preventDefault();
+            const msg = document.getElementById('adminUserMsg');
+            const email = document.getElementById('adminUserEmail').value.trim();
+            const role = document.getElementById('adminUserRole').value;
+            const salonId = role === 'owner' ? document.getElementById('adminUserSalon').value : null;
+            msg.textContent = 'Guardando...';
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/users`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`,
+                    },
+                    body: JSON.stringify({ email, role, salon_id: salonId || null }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    msg.textContent = data.detail || 'Error al autorizar correo';
+                    return;
+                }
+                document.getElementById('adminUserEmail').value = '';
+                msg.textContent = `Autorizado: ${data.email}`;
+                loadAdminUsers();
+            } catch (e) {
+                msg.textContent = 'Error de red';
+            }
+        }
+
+        async function adminToggleUser(userId, active) {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/users/${encodeURIComponent(userId)}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`,
+                    },
+                    body: JSON.stringify({ is_active: active }),
+                });
+                if (res.ok) loadAdminUsers();
+            } catch (e) {
+                console.error('Error updating user:', e);
+            }
+        }
+
+        async function adminCreateSalon(event) {
+            event.preventDefault();
+            const msg = document.getElementById('adminSalonMsg');
+            const name = document.getElementById('adminSalonName').value.trim();
+            const waPhoneId = document.getElementById('adminSalonPhoneId').value.trim();
+            const ownerPhone = document.getElementById('adminSalonOwnerPhone').value.trim() || null;
+            msg.textContent = 'Creando...';
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/salons`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`,
+                    },
+                    body: JSON.stringify({ name, wa_phone_number_id: waPhoneId, owner_phone: ownerPhone }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    msg.textContent = data.detail || 'Error al crear salón';
+                    return;
+                }
+                document.getElementById('adminSalonName').value = '';
+                document.getElementById('adminSalonPhoneId').value = '';
+                document.getElementById('adminSalonOwnerPhone').value = '';
+                msg.textContent = `Creado: ${data.name}`;
+                await loadSalons();
+            } catch (e) {
+                msg.textContent = 'Error de red';
+            }
+        }
 
         async function loadSalons() {
             try {
@@ -1613,15 +1953,31 @@
 
                 const data = await response.json();
                 const selector = document.getElementById('salonSelector');
+                const staticName = document.getElementById('salonStaticName');
+                const adminSalonSelect = document.getElementById('adminUserSalon');
                 selector.innerHTML = '';
+                adminSalonSelect.innerHTML = '<option value="">Selecciona un salón...</option>';
 
-                if (data.salons && data.salons.length > 0) {
-                    data.salons.forEach(salon => {
+                const salons = data.salons || [];
+                if (salons.length > 0) {
+                    salons.forEach(salon => {
                         const option = document.createElement('option');
                         option.value = salon.id;
                         option.textContent = salon.name;
                         selector.appendChild(option);
+
+                        const adminOpt = option.cloneNode(true);
+                        adminSalonSelect.appendChild(adminOpt);
                     });
+
+                    if (currentRole === 'owner') {
+                        selector.style.display = 'none';
+                        staticName.textContent = salons[0].name;
+                        staticName.style.display = 'inline';
+                    } else {
+                        selector.style.display = 'inline-block';
+                        staticName.style.display = 'none';
+                    }
 
                     currentSalonId = selector.value;
                     loadStats();
@@ -1629,6 +1985,7 @@
                     startAdvisorPolling();
                 } else {
                     selector.innerHTML = '<option value="">No hay salones disponibles</option>';
+                    staticName.style.display = 'none';
                 }
             } catch (error) {
                 showError('Error al cargar salones');

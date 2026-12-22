@@ -41,6 +41,7 @@ coverage.xml
 
 # Private/Sensitive
 beauty-key.pem
+client_secret*.json
 
 # OS
 .DS_Store

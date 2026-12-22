@@ -143,6 +143,20 @@ class ChatMessage(Base):
     body = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
+
+class PanelUser(Base):
+    """Usuarios autorizados para entrar al panel web vía Google OAuth2."""
+    __tablename__ = "panel_users"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    name = Column(String(255), nullable=True)
+    google_sub = Column(String(255), unique=True, index=True, nullable=True)
+    role = Column(String(20), nullable=False, default="owner")  # "admin" | "owner"
+    salon_id = Column(UUID(as_uuid=True), ForeignKey("salons.id"), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
 class Service(Base):
     __tablename__ = "services"
 

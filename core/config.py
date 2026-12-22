@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     SECRET_KEY: str = ""         # Firma de tokens del dashboard (si está vacío se deriva de DASHBOARD_PASSWORD)
     TOKEN_TTL_HOURS: int = 12
 
+    # Google OAuth2 (cuentas por salón sin contraseñas)
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    PUBLIC_URL: str = ""         # Ej: https://beauty.apeiriumx.com
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
