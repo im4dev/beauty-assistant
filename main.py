@@ -44,9 +44,15 @@ app = FastAPI(
 )
 
 # CORS para el dashboard
+from core.config import settings as _settings
+_allowed_origins = (
+    [_settings.PUBLIC_URL.rstrip("/")]
+    if _settings.PUBLIC_URL
+    else ["http://localhost:8000", "http://127.0.0.1:8000", "http://127.0.0.1:8088"]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # En producción: especificar dominio
+    allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

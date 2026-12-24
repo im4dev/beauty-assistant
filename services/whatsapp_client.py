@@ -80,7 +80,10 @@ class WhatsAppClient:
                 "components": [{
                     "type": "body",
                     # Meta rechaza parámetros vacíos o con saltos de línea
-                    "parameters": [{"type": "text", "text": " ".join(str(p).split()) or "-"} for p in params],
+                    "parameters": [
+                        {"type": "text", "text": (" ".join(str(p).split()) if p is not None else "") or "-"}
+                        for p in params
+                    ],
                 }],
             },
         })

@@ -10,7 +10,7 @@ import zoneinfo
 
 class AppointmentRescheduler:
     """Lógica para reagendar citas existentes"""
-    
+
     @classmethod
     async def reschedule_appointment(
         cls,
@@ -20,102 +20,142 @@ class AppointmentRescheduler:
         service_name: str = None,
         is_flexible: bool = None
     ) -> tuple[bool, str]:
-        """
-        Reagenda una cita existente a un nuevo horario.
-        
-        Args:
-            db: Sesión de base de datos
-            appointment: Objeto Appointment existente
-            new_start_time: Nueva fecha/hora de inicio
-            service_name: Nuevo nombre de servicio (opcional)
-            is_flexible: Flag de flexibilidad (opcional)
-        
-        Returns:
-            (success, message)
-        """
+        """Reagenda una cita existente a un nuevo horario."""
+        salon_res = await db.execute(
+            select(Salon).where(Salon.id == appointment.salon_id).with_for_update()
+        )
+        salon_obj = salon_res.scalars().first()
+        if not salon_obj:
+            return False, "Salón no encontrado."
+
+        await db.refresh(appointment)
+        if appointment.status != AppointmentStatus.SCHEDULED:
+            return False, "Esta cita ya no está programada."
+
         # 1. Determinar duración del servicio
-        duration = 30  # Default
-        if service_name:
+        duration = max(1, int(round((appointment.end_time - appointment.start_time).total_seconds() / 60)))
+        new_service_id = None
+        changing_service = bool(service_name and service_name != appointment.service_name)
+        if changing_service:
             service_res = await db.execute(
                 select(Service).where(
                     Service.name == service_name,
-                    Service.salon_id == appointment.salon_id
+                    Service.salon_id == appointment.salon_id,
+                    Service.is_active == True,
                 )
             )
             service = service_res.scalars().first()
-            if service:
-                duration = service.duration_minutes
+            if not service:
+                return False, f"Servicio '{service_name}' no encontrado o inactivo."
+            duration = service.duration_minutes or duration
+            new_service_id = service.id
         elif appointment.service_id:
-            duration = appointment.service.duration_minutes
-        
+            service = await db.get(Service, appointment.service_id)
+            if service:
+                duration = service.duration_minutes or duration
+
+        tz = AvailabilityService._salon_tz(salon_obj)
+        if new_start_time.tzinfo is None:
+            new_start_time = new_start_time.replace(tzinfo=tz)
+        else:
+            new_start_time = new_start_time.astimezone(tz)
+
         new_end_time = new_start_time + timedelta(minutes=duration)
-        
-        # 2. Validar disponibilidad del nuevo horario (excluyendo la cita actual)
-        is_available, msg = await AvailabilityService.check_availability(
+
+        # 2. Validar disponibilidad real y estilista libre capacitada (priorizando el estilista actual)
+        effective_service_id = new_service_id or appointment.service_id
+        is_available, msg, assigned_stylist_id = await AvailabilityService.find_available_stylist(
             db,
             str(appointment.salon_id),
             new_start_time,
             duration,
-            exclude_appointment_id=appointment.id
+            exclude_appointment_id=appointment.id,
+            preferred_stylist_id=appointment.stylist_id,
+            strict_stylist=False,
+            service_id=effective_service_id,
         )
-        
+
         if not is_available:
             return False, msg
-        
-        # 3. Actualizar la cita
+
+        # 3. Actualizar la cita y resetear recordatorios
         old_time = appointment.start_time
+        old_end_time = appointment.end_time
+        old_stylist_id = appointment.stylist_id
+        old_service_name = appointment.service_name
+
         appointment.start_time = new_start_time
         appointment.end_time = new_end_time
-        
-        if service_name:
+        appointment.stylist_id = assigned_stylist_id
+        appointment.reminder_24h_sent = False
+        appointment.reminder_1h_sent = False
+        appointment.reminder_stylist_30min_sent = False
+
+        if changing_service:
             appointment.service_name = service_name
-            
+            appointment.service_id = new_service_id
+
         if is_flexible is not None:
             appointment.is_flexible = is_flexible
-        
+
         await db.commit()
 
-        import zoneinfo
-        salon_res = await db.execute(select(Salon).where(Salon.id == appointment.salon_id))
-        salon_obj = salon_res.scalars().first()
-        salon_tz = zoneinfo.ZoneInfo(salon_obj.timezone if salon_obj and salon_obj.timezone else 'UTC')
-        
+        salon_tz = zoneinfo.ZoneInfo(salon_obj.timezone if salon_obj.timezone else 'UTC')
         old_local = old_time.astimezone(salon_tz)
         new_local = new_start_time.astimezone(salon_tz)
-        
-        # Notificar al estilista
+
+        # Notificar estilista(s)
         try:
             notification_sender = NotificationSender(salon_obj)
-            stylist_obj = await db.get(Stylist, appointment.stylist_id)
             client_obj = await db.get(Client, appointment.client_id)
-            
-            if stylist_obj and stylist_obj.phone_number:
-                print(f"DEBUG: Enviando notificación de reprogramación al estilista {stylist_obj.name} ({stylist_obj.phone_number})")
-                await notification_sender.notify_stylist_appointment_rescheduled(
-                    phone_number=stylist_obj.phone_number,
-                    client_name=client_obj.name or "Cliente",
-                    old_date_time=old_local.strftime("%d/%m a las %H:%M"),
-                    new_date_time=new_local.strftime("%d/%m a las %H:%M"),
-                    service_name=appointment.service_name
-                )
+            client_label = client_obj.name if client_obj and client_obj.name else "Cliente"
+
+            if str(assigned_stylist_id) != str(old_stylist_id):
+                old_stylist = await db.get(Stylist, old_stylist_id)
+                new_stylist = await db.get(Stylist, assigned_stylist_id)
+                if old_stylist and old_stylist.phone_number:
+                    await notification_sender.notify_stylist_appointment_cancelled(
+                        phone_number=old_stylist.phone_number,
+                        client_name=client_label,
+                        date_time=old_local.strftime("%d/%m a las %H:%M"),
+                        service_name=old_service_name or "Servicio",
+                    )
+                if new_stylist and new_stylist.phone_number:
+                    await notification_sender.notify_stylist_new_appointment(
+                        phone_number=new_stylist.phone_number,
+                        client_name=client_label,
+                        service_name=appointment.service_name or "Servicio",
+                        date_time=new_local.strftime("%d/%m a las %H:%M"),
+                    )
             else:
-                print(f"DEBUG: No se notificó al estilista en reprogramación. Objeto encontrado: {bool(stylist_obj)}, Teléfono: {stylist_obj.phone_number if stylist_obj else 'N/A'}")
+                stylist_obj = await db.get(Stylist, appointment.stylist_id)
+                if stylist_obj and stylist_obj.phone_number:
+                    await notification_sender.notify_stylist_appointment_rescheduled(
+                        phone_number=stylist_obj.phone_number,
+                        client_name=client_label,
+                        old_date_time=old_local.strftime("%d/%m a las %H:%M"),
+                        new_date_time=new_local.strftime("%d/%m a las %H:%M"),
+                        service_name=appointment.service_name or "Servicio",
+                    )
         except Exception as e:
             print(f"❌ Error notificando al estilista en reprogramación: {e}")
-        
-        # 2. Iniciar cascada para llenar el hueco que acabamos de liberar (old_time)
+
+        # 4. Iniciar cascada para llenar el hueco que acabamos de liberar (old_time)
         try:
             waitlist_manager = WaitlistManager(db)
-            # El hueco liberado es old_time, con la duración original (que asumimos es la misma)
-            duration = (appointment.end_time - appointment.start_time).total_seconds() / 60
+            freed_duration = max(1, int(round((old_end_time - old_time).total_seconds() / 60)))
             await waitlist_manager.process_cascade(
                 salon_id=appointment.salon_id,
                 freed_start_time=old_time,
-                freed_duration=int(duration),
-                service_name=appointment.service_name,
-                stylist_id=appointment.stylist_id
+                freed_duration=freed_duration,
+                service_name=old_service_name,
+                stylist_id=str(old_stylist_id)
             )
         except Exception as e:
             print(f"Error en cascada tras reprogramación: {e}")
+            try:
+                await db.rollback()
+            except Exception:
+                pass
 
         return True, f"Cita reprogramada de {old_local.strftime('%d/%m %H:%M')} a {new_local.strftime('%d/%m %H:%M')}."

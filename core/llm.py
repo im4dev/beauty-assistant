@@ -99,7 +99,7 @@ class LLMService:
 
         try:
             response = await self.client.chat.completions.create(
-                model="deepseek-chat",
+                model=settings.DEEPSEEK_MODEL,
                 messages=messages,
                 response_format={"type": "json_object"},
                 temperature=0.1

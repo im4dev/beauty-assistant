@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from enum import Enum
-from sqlalchemy import Column, Numeric, String, DateTime, ForeignKey, Text, Boolean, Integer, Enum as SQLEnum
+from sqlalchemy import Column, Date, Numeric, String, DateTime, ForeignKey, Text, Boolean, Integer, UniqueConstraint, Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship, declarative_base
 
@@ -167,3 +167,27 @@ class Service(Base):
     price = Column(Numeric(10, 2))              # Ejemplo: 15.00
     duration_minutes = Column(Integer, default=30) # ¡Vital para la disponibilidad!
     is_active = Column(Boolean, default=True)
+
+
+class StylistService(Base):
+    """Servicios que realiza cada estilista. 0 filas para una estilista = realiza todos."""
+    __tablename__ = "stylist_services"
+
+    stylist_id = Column(UUID(as_uuid=True), ForeignKey("stylists.id", ondelete="CASCADE"), primary_key=True)
+    service_id = Column(UUID(as_uuid=True), ForeignKey("services.id", ondelete="CASCADE"), primary_key=True)
+
+
+class SalonScheduleOverride(Base):
+    """Excepciones de horario por fecha (feriados, cierres puntuales u horarios especiales)."""
+    __tablename__ = "salon_schedule_overrides"
+    __table_args__ = (
+        UniqueConstraint("salon_id", "override_date", name="uq_salon_override_date"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    salon_id = Column(UUID(as_uuid=True), ForeignKey("salons.id", ondelete="CASCADE"), nullable=False, index=True)
+    override_date = Column(Date, nullable=False)
+    is_closed = Column(Boolean, default=True, nullable=False)
+    ranges_json = Column(Text, nullable=True)  # JSON [["09:00", "13:00"], ...] si is_closed=False
+    reason = Column(String(200), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

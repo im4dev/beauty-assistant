@@ -6,7 +6,7 @@ a clientes 24 horas y 1 hora antes de sus citas.
 """
 from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 from db.models import Appointment, AppointmentStatus, Client, Salon, Stylist
 from notifications.sender import NotificationSender
 import asyncio
@@ -60,44 +60,61 @@ class ReminderScheduler:
             Appointment.start_time >= reminder_window_start,
             Appointment.start_time <= reminder_window_end,
             Appointment.reminder_24h_sent == False
-        )
-        
+        ).with_for_update(skip_locked=True)
+
         result = await db.execute(query)
-        appointments = result.scalars().all()
-        
-        for appointment in appointments:
+        rows = [
+            {
+                "id": apt.id,
+                "client_id": apt.client_id,
+                "salon_id": apt.salon_id,
+                "start_time": apt.start_time,
+                "service_name": apt.service_name,
+            }
+            for apt in result.scalars().all()
+        ]
+
+        for item in rows:
+            apt_id = item["id"]
             try:
-                # Obtener cliente y salón
-                client = await db.get(Client, appointment.client_id)
-                salon = await db.get(Salon, appointment.salon_id)
-                
+                client = await db.get(Client, item["client_id"])
+                salon = await db.get(Salon, item["salon_id"])
+
                 if not client or not salon:
                     continue
-                
-                # Calcular hora local del salón
+
                 import zoneinfo
                 salon_tz = zoneinfo.ZoneInfo(salon.timezone if salon.timezone else "UTC")
-                local_time = appointment.start_time.astimezone(salon_tz)
-                
-                # Enviar recordatorio
+                local_time = item["start_time"].astimezone(salon_tz)
+                client_name = client.name or "Cliente"
+                service_name = item["service_name"] or "tu servicio"
+
                 success = await NotificationSender(salon).notify_client_reminder(
                     client.wa_id,
-                    client.name,
-                    appointment.service_name,
+                    client_name,
+                    service_name,
                     f"mañana a las {local_time.strftime('%H:%M')}",
                     f"📅 Recordatorio de cita\n\n"
-                    f"Hola {client.name}, te recordamos que tienes una cita "
-                    f"mañana a las {local_time.strftime('%H:%M')} para {appointment.service_name}.\n\n"
+                    f"Hola {client_name}, te recordamos que tienes una cita "
+                    f"mañana a las {local_time.strftime('%H:%M')} para {service_name}.\n\n"
                     f"¡Te esperamos!"
                 )
-                
+
                 if success:
-                    appointment.reminder_24h_sent = True
+                    await db.execute(
+                        update(Appointment)
+                        .where(Appointment.id == apt_id)
+                        .values(reminder_24h_sent=True)
+                    )
                     await db.commit()
-                    logger.info(f"Recordatorio 24h enviado para cita {appointment.id}")
-                
+                    logger.info(f"Recordatorio 24h enviado para cita {apt_id}")
+
             except Exception as e:
-                logger.error(f"Error enviando recordatorio 24h para cita {appointment.id}: {e}")
+                logger.error(f"Error enviando recordatorio 24h para cita {apt_id}: {e}")
+                try:
+                    await db.rollback()
+                except Exception:
+                    pass
     
     async def _send_1h_reminders(self, db: AsyncSession, now: datetime):
         """
@@ -116,44 +133,61 @@ class ReminderScheduler:
             Appointment.start_time >= reminder_window_start,
             Appointment.start_time <= reminder_window_end,
             Appointment.reminder_1h_sent == False
-        )
-        
+        ).with_for_update(skip_locked=True)
+
         result = await db.execute(query)
-        appointments = result.scalars().all()
-        
-        for appointment in appointments:
+        rows = [
+            {
+                "id": apt.id,
+                "client_id": apt.client_id,
+                "salon_id": apt.salon_id,
+                "start_time": apt.start_time,
+                "service_name": apt.service_name,
+            }
+            for apt in result.scalars().all()
+        ]
+
+        for item in rows:
+            apt_id = item["id"]
             try:
-                # Obtener cliente y salón
-                client = await db.get(Client, appointment.client_id)
-                salon = await db.get(Salon, appointment.salon_id)
-                
+                client = await db.get(Client, item["client_id"])
+                salon = await db.get(Salon, item["salon_id"])
+
                 if not client or not salon:
                     continue
-                
-                # Calcular hora local del salón
+
                 import zoneinfo
                 salon_tz = zoneinfo.ZoneInfo(salon.timezone if salon.timezone else "UTC")
-                local_time = appointment.start_time.astimezone(salon_tz)
-                
-                # Enviar recordatorio
+                local_time = item["start_time"].astimezone(salon_tz)
+                client_name = client.name or "Cliente"
+                service_name = item["service_name"] or "tu servicio"
+
                 success = await NotificationSender(salon).notify_client_reminder(
                     client.wa_id,
-                    client.name,
-                    appointment.service_name,
+                    client_name,
+                    service_name,
                     f"hoy a las {local_time.strftime('%H:%M')}",
                     f"⏰ Tu cita es en 1 hora\n\n"
-                    f"Hola {client.name}, te recordamos que tu cita "
-                    f"es a las {local_time.strftime('%H:%M')} para {appointment.service_name}.\n\n"
+                    f"Hola {client_name}, te recordamos que tu cita "
+                    f"es a las {local_time.strftime('%H:%M')} para {service_name}.\n\n"
                     f"¡Por favor llega puntual!"
                 )
-                
+
                 if success:
-                    appointment.reminder_1h_sent = True
+                    await db.execute(
+                        update(Appointment)
+                        .where(Appointment.id == apt_id)
+                        .values(reminder_1h_sent=True)
+                    )
                     await db.commit()
-                    logger.info(f"Recordatorio 1h enviado para cita {appointment.id}")
-                
+                    logger.info(f"Recordatorio 1h enviado para cita {apt_id}")
+
             except Exception as e:
-                logger.error(f"Error enviando recordatorio 1h para cita {appointment.id}: {e}")
+                logger.error(f"Error enviando recordatorio 1h para cita {apt_id}: {e}")
+                try:
+                    await db.rollback()
+                except Exception:
+                    pass
 
     async def _send_stylist_30min_reminders(self, db: AsyncSession, now: datetime):
         """
@@ -172,41 +206,57 @@ class ReminderScheduler:
             Appointment.start_time >= reminder_window_start,
             Appointment.start_time <= reminder_window_end,
             Appointment.reminder_stylist_30min_sent == False
-        )
-        
+        ).with_for_update(skip_locked=True)
+
         result = await db.execute(query)
-        appointments = result.scalars().all()
-        
-        for appointment in appointments:
+        rows = [
+            {
+                "id": apt.id,
+                "stylist_id": apt.stylist_id,
+                "client_id": apt.client_id,
+                "salon_id": apt.salon_id,
+                "start_time": apt.start_time,
+                "service_name": apt.service_name,
+            }
+            for apt in result.scalars().all()
+        ]
+
+        for item in rows:
+            apt_id = item["id"]
             try:
-                # Obtener estilista, cliente y salón
-                stylist = await db.get(Stylist, appointment.stylist_id)
-                client = await db.get(Client, appointment.client_id)
-                salon = await db.get(Salon, appointment.salon_id)
-                
+                stylist = await db.get(Stylist, item["stylist_id"])
+                client = await db.get(Client, item["client_id"])
+                salon = await db.get(Salon, item["salon_id"])
+
                 if not stylist or not stylist.phone_number or not client or not salon:
                     continue
-                
-                # Calcular hora local del salón
+
                 import zoneinfo
                 salon_tz = zoneinfo.ZoneInfo(salon.timezone if salon.timezone else "UTC")
-                local_time = appointment.start_time.astimezone(salon_tz)
-                
-                # Enviar recordatorio al estilista
+                local_time = item["start_time"].astimezone(salon_tz)
+
                 success = await NotificationSender(salon).notify_stylist_upcoming_appointment(
                     phone_number=stylist.phone_number,
                     client_name=client.name or "Cliente",
-                    service_name=appointment.service_name or "Servicio",
+                    service_name=item["service_name"] or "Servicio",
                     date_time=local_time.strftime("%H:%M")
                 )
-                
+
                 if success:
-                    appointment.reminder_stylist_30min_sent = True
+                    await db.execute(
+                        update(Appointment)
+                        .where(Appointment.id == apt_id)
+                        .values(reminder_stylist_30min_sent=True)
+                    )
                     await db.commit()
-                    logger.info(f"Recordatorio 30min estilista enviado para cita {appointment.id}")
-                
+                    logger.info(f"Recordatorio 30min estilista enviado para cita {apt_id}")
+
             except Exception as e:
-                logger.error(f"Error enviando recordatorio 30min estilista para cita {appointment.id}: {e}")
+                logger.error(f"Error enviando recordatorio 30min estilista para cita {apt_id}: {e}")
+                try:
+                    await db.rollback()
+                except Exception:
+                    pass
     
     async def start_background_task(self, interval_minutes: int = 5):
         """

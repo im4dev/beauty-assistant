@@ -55,6 +55,12 @@ class Orchestrator:
         business_hours_text = describe_business_hours(salon.business_hours if salon else None)
 
         now = datetime.now(salon_tz)
+        if salon:
+            overrides_text = await AvailabilityService.describe_upcoming_overrides(
+                self.db, salon.id, now.date(), days=14
+            )
+            if overrides_text:
+                business_hours_text += f". Excepciones próximas: {overrides_text}"
 
         # Persistir mensaje entrante del cliente para el mini-chat del panel
         self.db.add(ChatMessage(
@@ -233,7 +239,14 @@ class Orchestrator:
 
         if active_appointment:
             fecha_cita = active_appointment.start_time.astimezone(salon_tz).strftime('%d/%m a las %H:%M')
-            history_text += f"\nSYSTEM: El usuario ya tiene una cita agendada para el {fecha_cita}. Si el usuario quiere cambiar de hora o día, es un RESCHEDULE. Si el usuario quiere cancelar su cita, es un CANCEL_APPOINTMENT."
+            svc_label = active_appointment.service_name or "su servicio"
+            history_text += (
+                f"\nSYSTEM: El usuario ya tiene una cita agendada de '{svc_label}' para el {fecha_cita}. "
+                f"Si responde solo con una hora o día (ej: 'a las 4', 'mejor mañana', '3pm'), trátalo como RESCHEDULE "
+                f"de esta cita existente sin volver a pedir el servicio. "
+                f"Si solo confirma o agradece el aviso (ej: 'ok', 'listo', 'gracias'), respóndele amablemente sin agendar otra cita. "
+                f"Si quiere cancelar su cita, es un CANCEL_APPOINTMENT."
+            )
 
         analysis = await self.llm.analyze_message(
             message_text=message_text,
@@ -285,73 +298,125 @@ class Orchestrator:
             return response_message
 
         # --- LÓGICA TWO-PASS PARA DISPONIBILIDAD ---
-        dt_iso = entities.get("datetime_iso") or current_context.get("datetime_iso")
+        dt_iso = (
+            (entities.get("datetime_iso") or current_context.get("datetime_iso"))
+            if intent in ("BOOK_APPOINTMENT", "RESCHEDULE", "CHECK_AVAILABILITY")
+            else None
+        )
         needs_reanalysis = False
         suggested_iso = None  # horario que sugerimos al pedir "el más cercano"
-        
+
         if dt_iso:
             try:
-                from datetime import timedelta
-                
-                # 1. Calcular duración primero para usarla en ANY o en específico
+                # 1. Calcular duración y service_id primero para usarlos en ANY o en específico
                 duration = 30
+                srv_obj = None
                 if current_context.get("service") or entities.get("service"):
                     srv_name = entities.get("service") or current_context.get("service")
-                    srv_res = await self.db.execute(select(Service).where(Service.name == srv_name, Service.salon_id == salon_id))
+                    srv_res = await self.db.execute(
+                        select(Service).where(
+                            Service.name == srv_name,
+                            Service.salon_id == salon_id,
+                            Service.is_active == True,
+                        )
+                    )
                     srv_obj = srv_res.scalars().first()
                     if srv_obj:
-                        duration = srv_obj.duration_minutes
+                        duration = srv_obj.duration_minutes or 30
+                elif active_appointment:
+                    # Respuesta corta tras mover/desplazar cita (ej: "a las 4"): usar duración real de la cita activa
+                    duration = max(1, int(round((active_appointment.end_time - active_appointment.start_time).total_seconds() / 60)))
+
+                effective_service_id = (
+                    srv_obj.id
+                    if srv_obj
+                    else (active_appointment.service_id if active_appointment and intent == "RESCHEDULE" else None)
+                )
+                exclude_id = active_appointment.id if active_appointment else None
 
                 # --- LÓGICA DE AGENDAMIENTO AUTOMÁTICO (ANY) ---
                 if dt_iso == "ANY":
-                    # Primer hueco libre según el horario del salón (salta días cerrados)
-                    exclude_id = active_appointment.id if active_appointment else None
                     found_slot = await AvailabilityService.find_next_slot(
-                        self.db, str(salon_id), now, duration, exclude_appointment_id=exclude_id
+                        self.db,
+                        str(salon_id),
+                        now,
+                        duration,
+                        exclude_appointment_id=exclude_id,
+                        service_id=effective_service_id,
                     )
 
                     if found_slot:
                         entities["datetime_iso"] = found_slot.isoformat()
                         dt_iso = entities["datetime_iso"]
                         suggested_iso = dt_iso
-                        # Forzamos un mensaje amigable sugiriendo este horario
-                        fecha_sug = found_slot.strftime('%d/%m a las %H:%M')
+                        fecha_sug = found_slot.astimezone(salon_tz).strftime('%d/%m a las %H:%M')
                         history_text += f"\nSYSTEM: El usuario pidió el más cercano. Sugerimos {fecha_sug}. Pregúntale si le va bien ese horario."
                         needs_reanalysis = True
                     else:
-                        history_text += f"\nSYSTEM: No hay huecos disponibles en los próximos 7 días. Infórmale al usuario y dile que lo pondrás en lista de espera si lo desea."
-                        # Agregamos a lista de espera automáticamente si pidió ANY
+                        history_text += "\nSYSTEM: No hay huecos disponibles en los próximos 7 días. Infórmale al usuario y dile que lo pondrás en lista de espera si lo desea."
                         waitlist_manager = WaitlistManager(self.db)
-                        srv_id = srv_obj.id if 'srv_obj' in locals() and srv_obj else None
+                        srv_id = srv_obj.id if srv_obj else effective_service_id
                         await waitlist_manager.add_to_waitlist(
                             salon_id=salon_id,
                             client_id=str(client.id),
                             request_type=WaitlistRequestType.FLEXIBLE,
                             preferred_service_id=srv_id
                         )
+                        entities["datetime_iso"] = None
+                        current_context["datetime_iso"] = None
+                        current_context["is_flexible"] = False
                         needs_reanalysis = True
-                
+
                 # --- LÓGICA NORMAL ---
                 else:
                     start_dt = datetime.fromisoformat(dt_iso)
                     if start_dt.tzinfo is None:
                         start_dt = start_dt.replace(tzinfo=salon_tz)
-                    
-                    if intent == "CHECK_AVAILABILITY":
-                        slots = await AvailabilityService.get_available_slots(self.db, str(salon_id), start_dt.date(), duration)
-                        history_text += f"\nSYSTEM: El usuario pregunta disponibilidad para {start_dt.date()}. Los horarios libres son: {', '.join(slots) if slots else 'Ninguno'}. Infórmale."
+                    else:
+                        start_dt = start_dt.astimezone(salon_tz)
+
+                    is_date_only = (start_dt.hour == 0 and start_dt.minute == 0 and start_dt.second == 0)
+                    if intent == "CHECK_AVAILABILITY" or is_date_only:
+                        slots = await AvailabilityService.get_available_slots(
+                            self.db,
+                            str(salon_id),
+                            start_dt.date(),
+                            duration,
+                            exclude_appointment_id=exclude_id,
+                            service_id=effective_service_id,
+                        )
+                        history_text += (
+                            f"\nSYSTEM: El usuario {'indicó el día sin hora' if is_date_only else 'pregunta disponibilidad'} "
+                            f"para {start_dt.date()}. Los horarios libres son: {', '.join(slots) if slots else 'Ninguno'}. "
+                            f"Muéstraselos y pídele que elija una hora."
+                        )
+                        if is_date_only:
+                            entities["datetime_iso"] = None
+                            current_context["datetime_iso"] = None
                         needs_reanalysis = True
                     else:
-                        # Validar disponibilidad real en BD si está agendando o reprogramando
-                        exclude_id = active_appointment.id if active_appointment else None
-                        is_ok, msg = await AvailabilityService.check_availability(self.db, str(salon_id), start_dt, duration, exclude_appointment_id=exclude_id)
-                        
+                        is_ok, msg = await AvailabilityService.check_availability(
+                            self.db,
+                            str(salon_id),
+                            start_dt,
+                            duration,
+                            exclude_appointment_id=exclude_id,
+                            service_id=effective_service_id,
+                        )
+
                         if not is_ok:
-                            slots = await AvailabilityService.get_available_slots(self.db, str(salon_id), start_dt.date(), duration)
+                            slots = await AvailabilityService.get_available_slots(
+                                self.db,
+                                str(salon_id),
+                                start_dt.date(),
+                                duration,
+                                exclude_appointment_id=exclude_id,
+                                service_id=effective_service_id,
+                            )
                             history_text += f"\nSYSTEM: La hora solicitada ({start_dt.strftime('%H:%M')}) no es válida o ya está ocupada: {msg}. Los horarios libres para ese día son: {', '.join(slots) if slots else 'Ninguno'}. Pídele que elija uno de esos horarios."
                             entities["datetime_iso"] = None
+                            current_context["datetime_iso"] = None
                             needs_reanalysis = True
-
 
             except Exception as e:
                 print(f"Error parseando fecha para availability: {e}")
@@ -442,6 +507,7 @@ class Orchestrator:
             await self.session_manager.update_step(session, "IDLE")
             current_context["service"] = None
             current_context["datetime_iso"] = None
+            current_context["is_flexible"] = False
 
         # Si el intent es CONFIRM (o CANCEL_APPOINTMENT pero ya estábamos confirmando)
         if intent == "CONFIRM" or (intent == "CANCEL_APPOINTMENT" and step_at_start == "CONFIRMING_CANCELLATION"):
@@ -479,18 +545,16 @@ class Orchestrator:
                                 client_id=str(client.id),
                                 service_name=service_name,
                                 start_time=start_dt,
+                                stylist_id=current_context.get("stylist_id"),
                                 is_flexible=True
                             )
-                        
+
                         if success:
-                            # Marcar waitlist como completado (o simplemente resetear)
                             if waitlist_id:
-                                await self.db.execute(
-                                    update(Waitlist)
-                                    .where(Waitlist.id == waitlist_id)
-                                    .values(status=WaitlistStatus.WAITING) # O COMPLETED si existiera
-                                )
-                            
+                                wl_row = await self.db.get(Waitlist, waitlist_id)
+                                if wl_row:
+                                    await self.db.delete(wl_row)
+
                             current_context = {}
                             await self.session_manager.update_step(session, "IDLE", context=current_context)
                             response_message = self.notification_sender.appointment_confirmed_text(
@@ -498,10 +562,17 @@ class Orchestrator:
                                 start_dt.astimezone(salon_tz).strftime('%d/%m a las %H:%M')
                             )
                         else:
+                            if waitlist_id:
+                                await self.db.execute(
+                                    update(Waitlist)
+                                    .where(Waitlist.id == waitlist_id)
+                                    .values(status=WaitlistStatus.WAITING)
+                                )
                             response_message = f"Lo siento, parece que ese horario ya no está disponible: {msg}"
                             await self.session_manager.update_step(session, "IDLE")
                     except Exception as e:
                         print(f"❌ Error al agendar desde waitlist: {e}")
+                        await self.db.rollback()
                         response_message = "Hubo un problema técnico al confirmar tu cita de lista de espera."
             
             elif session.current_step == "CONFIRMING_CANCELLATION":
@@ -525,10 +596,11 @@ class Orchestrator:
                         await self.db.rollback()
                         response_message = "Hubo un problema técnico al intentar cancelar tu cita. ¿Podrías intentarlo de nuevo?"
                 else:
-                    print(f"DEBUG: No se encontró cita activa para cancelar en step CONFIRMING_CANCELLATION.")
+                    await self.session_manager.update_step(session, "IDLE")
+                    response_message = "No encontré una cita activa para cancelar."
             
             elif session.current_step in ["IDLE", "START", "CONFIRMING_APPOINTMENT"]:
-                service_name = current_context.get("service")
+                service_name = current_context.get("service") or (active_appointment.service_name if active_appointment else None)
                 dt_iso = current_context.get("datetime_iso")
                 
                 if service_name and dt_iso:
@@ -598,5 +670,9 @@ class Orchestrator:
             ))
         await self.db.commit()
 
-        self.last_step = session.current_step
+        # Evitar adjuntar botones de confirmar/cancelar a respuestas fuera de tema (ej: catálogo o saludo)
+        if intent in ("ASK_SERVICES", "CHITCHAT", "GREETING") and session.current_step in ("CONFIRMING_APPOINTMENT", "CONFIRMING_CANCELLATION"):
+            self.last_step = "IDLE"
+        else:
+            self.last_step = session.current_step
         return response_message

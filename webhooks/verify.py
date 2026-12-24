@@ -1,6 +1,9 @@
 import hmac
 import hashlib
+import logging
 from core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 def verify_signature(body: bytes, signature_header: str) -> bool:
@@ -12,8 +15,10 @@ def verify_signature(body: bytes, signature_header: str) -> bool:
     retornar True, pero NUNCA en producción.
     """
     if not settings.APP_SECRET:
-        # Solo permitido en desarrollo local
-        return settings.ENV == "development"
+        if settings.ENV == "development":
+            logger.warning("APP_SECRET vacío en modo development: verificación de firma omitida.")
+            return True
+        return False
 
     if not signature_header.startswith("sha256="):
         return False

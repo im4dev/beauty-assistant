@@ -57,7 +57,7 @@ def decode_token(token: str | None) -> dict | None:
 
 def create_oauth_state() -> str:
     raw = f"{secrets.token_urlsafe(16)}.{int(time.time()) + OAUTH_STATE_TTL_SECONDS}"
-    return f"{raw}.{_sign(raw)}"
+    return f"{raw}.{_sign(f'oauth_state:{raw}')}"
 
 
 def verify_oauth_state(state: str | None) -> bool:
@@ -66,6 +66,6 @@ def verify_oauth_state(state: str | None) -> bool:
     try:
         nonce, exp, sig = state.rsplit(".", 2)
         raw = f"{nonce}.{exp}"
-        return hmac.compare_digest(sig, _sign(raw)) and int(exp) > time.time()
+        return hmac.compare_digest(sig, _sign(f"oauth_state:{raw}")) and int(exp) > time.time()
     except Exception:
         return False

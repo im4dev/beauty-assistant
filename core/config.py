@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     WA_TEMPLATE_REMINDER: str = ""   # recordatorio de cita al cliente
     WA_TEMPLATE_STYLIST: str = ""    # avisos de agenda al estilista
     WA_TEMPLATE_OFFER: str = ""      # oferta de horario liberado (lista de espera / adelanto)
+    WA_TEMPLATE_RESCHEDULE: str = "" # aviso al cliente cuando se mueve/desplaza una cita
 
     # DeepSeek
     DEEPSEEK_API_KEY: str

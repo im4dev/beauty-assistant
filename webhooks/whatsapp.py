@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, HTTPException, Query, BackgroundTasks
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from core.orchestrator import Orchestrator
 from core.session import is_human_mode_active, is_return_to_bot_command
@@ -7,6 +8,7 @@ from webhooks.verify import verify_signature
 from tenants.resolver import resolve_tenant
 from services.whatsapp_client import WhatsAppClient
 from db.connection import AsyncSessionLocal
+import hmac
 import time
 import logging
 
@@ -22,16 +24,11 @@ async def verify_webhook(
     hub_verify_token: str = Query(alias="hub.verify_token"),
     hub_challenge: str = Query(alias="hub.challenge"),
 ):
-    """
-    Meta llama a este endpoint GET para verificar que el webhook es tuyo.
-    Debes tener VERIFY_TOKEN en tu .env con el mismo valor que pusiste en
-    el panel de Meta Developers.
-    """
     from core.config import settings
 
-    if hub_mode == "subscribe" and hub_verify_token == settings.VERIFY_TOKEN:
+    if hub_mode == "subscribe" and hmac.compare_digest(hub_verify_token, settings.VERIFY_TOKEN):
         logger.info("Webhook verificado correctamente")
-        return int(hub_challenge)
+        return PlainTextResponse(content=hub_challenge)
 
     raise HTTPException(status_code=403, detail="Token de verificación inválido")
 
@@ -81,7 +78,10 @@ async def receive_message(request: Request, background_tasks: BackgroundTasks):
     if not verify_signature(body_bytes, signature):
         raise HTTPException(status_code=401, detail="Firma inválida")
 
-    payload = await request.json()
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="JSON inválido")
 
     # 2. Ignorar si no es un mensaje de WhatsApp
     if payload.get("object") != "whatsapp_business_account":
@@ -119,20 +119,31 @@ async def receive_message(request: Request, background_tasks: BackgroundTasks):
                     continue
 
                 # REGLA DE ORO: Si el mensaje tiene más de 120 segundos, no lo proceses
-                if current_time - int(message.get("timestamp", 0)) > 120:
+                try:
+                    msg_ts = int(message.get("timestamp", 0))
+                except (ValueError, TypeError):
+                    logger.info("Timestamp inválido ignorado.")
+                    continue
+                if current_time - msg_ts > 120:
                     logger.info("⏳ Ignorando mensaje antiguo para evitar spam.")
                     continue
 
-                if _already_seen(message["id"]):
-                    logger.info(f"Mensaje duplicado ignorado: {message['id']}")
+                msg_id = message.get("id")
+                sender_from = message.get("from")
+                if not msg_id or not sender_from:
+                    logger.info("Mensaje sin id o remitente ignorado.")
+                    continue
+
+                if _already_seen(msg_id):
+                    logger.info(f"Mensaje duplicado ignorado: {msg_id}")
                     continue
 
                 background_tasks.add_task(
                     process_message,
                     phone_number_id,
-                    message["from"],
+                    sender_from,
                     text_body,
-                    message.get("id"),
+                    msg_id,
                 )
 
     return {"status": "ok"}

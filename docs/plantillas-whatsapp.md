@@ -14,6 +14,7 @@ WA_TEMPLATE_LANG=es
 WA_TEMPLATE_REMINDER=recordatorio_cita
 WA_TEMPLATE_STYLIST=aviso_agenda
 WA_TEMPLATE_OFFER=horario_liberado
+WA_TEMPLATE_RESCHEDULE=cita_reprogramada
 ```
 
 Si una variable queda vacía, ese aviso se envía como texto libre (llega solo dentro de la
@@ -58,3 +59,17 @@ que se puede adelantar. La respuesta "sí" / "no" la procesa el bot como siempre
 | {{1}} nombre del cliente | María |
 | {{2}} salón | Studio Aurora |
 | {{3}} detalle | Corte de cabello mujer con Valeria el 20/11 a las 10:00 |
+
+## cita_reprogramada (`WA_TEMPLATE_RESCHEDULE`)
+
+Aviso al cliente cuando desde el panel se mueve una cita puntual o se desplaza en bloque por atraso. Si la clienta escribió en las últimas 24 h (ventana abierta), se envía texto libre primero; si está fuera de ventana o el texto libre falla, se usa esta plantilla.
+
+> Hola {{1}}, te avisamos que tu cita de {{2}} en {{3}} cambió de {{4}} a {{5}}. Si necesitas otro horario, responde a este mensaje y te ayudamos a ajustarlo.
+
+| | Ejemplo para Meta |
+|---|---|
+| {{1}} nombre del cliente | María |
+| {{2}} servicio | Corte de cabello mujer |
+| {{3}} salón | Studio Aurora |
+| {{4}} fecha y hora anterior | 24/12 a las 10:00 |
+| {{5}} fecha y hora nueva | 24/12 a las 10:30 |

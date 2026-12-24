@@ -492,6 +492,7 @@
             border-radius: 8px;
             padding: 6px 10px;
             cursor: pointer;
+            min-width: 0;
             max-width: 220px;
             transition: background 0.15s, border-color 0.15s;
         }
@@ -709,6 +710,7 @@
             --label-3: "Servicio";
             --label-4: "Estilista";
             --label-5: "Estado";
+            --label-6: "Acción";
         }
 
         .appointments-table thead th {
@@ -749,10 +751,14 @@
         .appointments-table tbody th.time-cell {
             position: sticky;
             inset-inline-start: 0;
-            background: inherit;
+            background: var(--superficie);
             font-weight: 400;
             white-space: nowrap;
             width: 112px;
+        }
+
+        .appointments-table tbody tr:hover th.time-cell {
+            background: #fbf6f3;
         }
 
         .time-main {
@@ -928,6 +934,52 @@
                 font-size: 12px;
                 font-weight: 500;
             }
+
+            .appointments-table tbody td:nth-child(6):not(:empty)::before {
+                content: var(--label-6);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+        }
+
+        .appt-action-cell {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .appt-action-cell .ghost-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .notify-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--tinta);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .notify-check-label input[type="checkbox"] {
+            accent-color: var(--ciruela);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .move-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .move-form-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .loading {
@@ -1046,6 +1098,595 @@
 
         .action-btn.success:hover:not(:disabled) {
             background: #d6ecdf;
+        }
+
+        /* ========== SERVICES ========== */
+        .service-form-card {
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        .service-form-card h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ciruela);
+            margin-bottom: 14px;
+        }
+
+        .service-form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .service-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .service-field label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--gris-malva);
+        }
+
+        .service-field input {
+            width: 100%;
+            cursor: text;
+        }
+
+        .service-form-footer {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .service-form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ghost-btn.danger {
+            color: var(--rojo);
+        }
+
+        .ghost-btn.danger:hover {
+            color: var(--rojo);
+            background: var(--rojo-suave);
+            border-color: rgba(163, 64, 58, 0.2);
+        }
+
+        .services-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            --label-2: "Categoría";
+            --label-3: "Duración";
+            --label-4: "Precio";
+            --label-5: "Acciones";
+        }
+
+        .services-table thead th {
+            background: var(--superficie);
+            padding: 14px 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gris-malva);
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .services-table thead th.num-col,
+        .services-table tbody td.num-col {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .services-table tbody th,
+        .services-table tbody td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .services-table tbody tr:last-child th,
+        .services-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .services-table tbody tr:hover {
+            background: rgba(248, 239, 234, 0.45);
+        }
+
+        .service-name-cell {
+            font-weight: 600;
+            color: var(--tinta);
+        }
+
+        .service-inactive-tag {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(107, 90, 103, 0.1);
+            color: var(--gris-malva);
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            vertical-align: 1px;
+        }
+
+        .services-table tbody tr.is-inactive {
+            opacity: 0.62;
+        }
+
+        .services-table tbody tr.is-inactive .service-name-text {
+            text-decoration: line-through;
+            color: var(--gris-malva);
+        }
+
+        .service-row-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .service-row-actions .ghost-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .service-form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .service-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @container (width < 600px) {
+            .services-table,
+            .services-table thead,
+            .services-table tbody,
+            .services-table tr,
+            .services-table th,
+            .services-table td {
+                display: block;
+            }
+
+            .services-table thead {
+                display: none;
+            }
+
+            .services-table tbody tr {
+                padding: 14px 16px;
+                border-bottom: 1px solid var(--borde);
+            }
+
+            .services-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .services-table tbody th.service-name-cell {
+                padding: 0 0 8px;
+                border-bottom: none;
+            }
+
+            .services-table tbody td {
+                padding: 3px 0;
+                border-bottom: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                gap: 12px;
+                font-size: 13px;
+            }
+
+            .services-table tbody td.num-col {
+                text-align: left;
+            }
+
+            .services-table tbody td:nth-child(2)::before {
+                content: var(--label-2);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .services-table tbody td:nth-child(3)::before {
+                content: var(--label-3);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .services-table tbody td:nth-child(4)::before {
+                content: var(--label-4);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .services-table tbody td:nth-child(5)::before {
+                content: var(--label-5);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .service-row-actions {
+                justify-content: flex-start;
+            }
+        }
+
+        /* ========== SCHEDULE & TEAM ========== */
+        .schedule-block {
+            margin-top: 36px;
+        }
+
+        .hours-rows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hour-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            align-items: center;
+            gap: 12px 16px;
+            padding: 13px 20px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .hour-row:last-child {
+            border-bottom: none;
+        }
+
+        .hour-day-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--tinta);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .hour-day-toggle input[type="checkbox"] {
+            accent-color: var(--ciruela);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .hour-ranges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+        }
+
+        .hour-range-pair {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--gris-malva);
+        }
+
+        .hour-range-pair input[type="time"] {
+            padding: 6px 8px;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hour-closed-label {
+            font-size: 13px;
+            color: var(--gris-malva);
+        }
+
+        .section-msg {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--gris-malva);
+            min-height: 18px;
+        }
+
+        .section-msg.warn {
+            color: var(--ambar);
+            font-weight: 500;
+        }
+
+        .section-msg.err {
+            color: var(--rojo);
+            font-weight: 500;
+        }
+
+        .override-form-card {
+            padding: 18px 20px;
+            margin-bottom: 14px;
+        }
+
+        .override-form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .override-form-grid .service-field {
+            min-width: 120px;
+            flex: 1;
+        }
+
+        .override-time-group {
+            display: flex;
+            flex-wrap: wrap;
+            min-width: 0;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .override-time-group[hidden] {
+            display: none;
+        }
+
+        .overrides-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .override-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+            padding: 13px 20px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 14px;
+        }
+
+        .override-item:last-child {
+            border-bottom: none;
+        }
+
+        .override-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px 12px;
+        }
+
+        .override-date {
+            font-weight: 600;
+            color: var(--ciruela);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .override-detail {
+            font-size: 13px;
+            color: var(--tinta);
+        }
+
+        .override-reason {
+            font-size: 13px;
+            color: var(--gris-malva);
+        }
+
+        .stylist-form-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .skills-box {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--borde);
+        }
+
+        .skills-mode-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+        }
+
+        .skills-radio-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--tinta);
+            cursor: pointer;
+        }
+
+        .skills-radio-label input[type="radio"] {
+            accent-color: var(--ciruela);
+            cursor: pointer;
+        }
+
+        .skills-checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            background: var(--fondo);
+        }
+
+        .skills-checklist[hidden] {
+            display: none;
+        }
+
+        .skills-cat-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--gris-malva);
+            margin-bottom: 6px;
+        }
+
+        .skills-items-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+
+        .skill-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--tinta);
+            cursor: pointer;
+        }
+
+        .skill-check-label input[type="checkbox"] {
+            accent-color: var(--ciruela);
+            cursor: pointer;
+        }
+
+        .stylists-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            --label-2: "WhatsApp";
+            --label-3: "Servicios";
+            --label-4: "Acciones";
+        }
+
+        .stylists-table thead th {
+            background: var(--superficie);
+            padding: 14px 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gris-malva);
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .stylists-table tbody th,
+        .stylists-table tbody td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--borde);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .stylists-table tbody tr:last-child th,
+        .stylists-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stylists-table tbody tr:hover {
+            background: rgba(248, 239, 234, 0.45);
+        }
+
+        .stylists-table tbody tr.is-inactive {
+            opacity: 0.62;
+        }
+
+        .stylists-table tbody tr.is-inactive .service-name-text {
+            text-decoration: line-through;
+            color: var(--gris-malva);
+        }
+
+        @media (max-width: 720px) {
+            .hour-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .stylist-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @container (width < 600px) {
+            .stylists-table,
+            .stylists-table thead,
+            .stylists-table tbody,
+            .stylists-table tr,
+            .stylists-table th,
+            .stylists-table td {
+                display: block;
+            }
+
+            .stylists-table thead {
+                display: none;
+            }
+
+            .stylists-table tbody tr {
+                padding: 14px 16px;
+                border-bottom: 1px solid var(--borde);
+            }
+
+            .stylists-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .stylists-table tbody th.service-name-cell {
+                padding: 0 0 8px;
+                border-bottom: none;
+            }
+
+            .stylists-table tbody td {
+                padding: 3px 0;
+                border-bottom: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                gap: 12px;
+                font-size: 13px;
+            }
+
+            .stylists-table tbody td:nth-child(2)::before {
+                content: var(--label-2);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .stylists-table tbody td:nth-child(3)::before {
+                content: var(--label-3);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+            .stylists-table tbody td:nth-child(4)::before {
+                content: var(--label-4);
+                color: var(--gris-malva);
+                font-size: 12px;
+                font-weight: 500;
+            }
         }
 
         /* ========== CONVERSATIONS (UNIFIED INBOX FRAME) ========== */
@@ -1336,7 +1977,7 @@
         }
 
         /* ========== RESPONSIVE ========== */
-        @media (max-width: 820px) {
+        @media (max-width: 980px) {
             .topbar {
                 height: auto;
                 min-height: 56px;
@@ -1497,6 +2138,8 @@
 
             <div class="tablist" role="tablist" aria-label="Secciones del panel">
                 <button type="button" role="tab" class="tab-btn" id="tab-hoy" aria-selected="true" tabindex="0" onclick="switchTab('hoy')">Hoy</button>
+                <button type="button" role="tab" class="tab-btn" id="tab-services" aria-selected="false" tabindex="-1" onclick="switchTab('services')">Servicios</button>
+                <button type="button" role="tab" class="tab-btn" id="tab-schedule" aria-selected="false" tabindex="-1" onclick="switchTab('schedule')">Horario</button>
                 <button type="button" role="tab" class="tab-btn" id="tab-advisor" aria-selected="false" tabindex="-1" onclick="switchTab('advisor')">
                     <span>Conversaciones</span>
                     <span class="tab-count" id="advisorCountBadge">0</span>
@@ -1518,19 +2161,94 @@
                         <p class="page-subtitle"><span id="todayDate">-</span> · <span id="totalToday">0</span> citas</p>
                     </div>
                     <div class="controls-row">
-                        <input type="date" class="control-input" id="filterDate" aria-label="Fecha" onchange="loadAppointments()">
+                        <input type="date" class="control-input" id="filterDate" aria-label="Fecha" onchange="onFilterDateChange()">
                         <select class="control-input" id="filterStatus" aria-label="Filtrar por estado" onchange="renderAppointments()">
                             <option value="">Todos</option>
                             <option value="scheduled">Programada</option>
-                            <option value="confirmed">Confirmada</option>
-                            <option value="rescheduled">Reagendada</option>
                             <option value="completed">Completada</option>
+                            <option value="rescheduled">Reagendada</option>
                             <option value="cancelled">Cancelada</option>
-                            <option value="no_show">No-show</option>
                         </select>
+                        <button type="button" class="ghost-btn bordered" onclick="toggleShiftCard()">Desplazar</button>
                         <button type="button" class="ghost-btn bordered" onclick="loadAppointments()">Actualizar</button>
                     </div>
                 </div>
+
+                <!-- Desplazar citas en bloque por atraso -->
+                <form class="surface-card service-form-card" id="shiftCard" onsubmit="submitShiftAppointments(event)" hidden>
+                    <h3>Desplazar citas en bloque</h3>
+                    <div class="service-form-grid">
+                        <div class="service-field">
+                            <label for="shiftStylist">Estilista</label>
+                            <select class="control-input" id="shiftStylist">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="service-field">
+                            <label for="shiftFromTime">Desde las</label>
+                            <input type="time" class="control-input" id="shiftFromTime" required>
+                        </div>
+                        <div class="service-field">
+                            <label for="shiftOffset">Desplazar</label>
+                            <select class="control-input" id="shiftOffset">
+                                <option value="15">+15 min</option>
+                                <option value="30" selected>+30 min</option>
+                                <option value="45">+45 min</option>
+                                <option value="60">+60 min</option>
+                                <option value="-15">-15 min</option>
+                                <option value="-30">-30 min</option>
+                            </select>
+                        </div>
+                        <div class="service-field">
+                            <label for="shiftReason">Motivo (opcional)</label>
+                            <input type="text" class="control-input" id="shiftReason" maxlength="160" placeholder="Ej. Vamos con atraso">
+                        </div>
+                    </div>
+                    <div class="service-form-footer">
+                        <label class="notify-check-label">
+                            <input type="checkbox" id="shiftNotify" checked>
+                            <span>Avisar a las clientas por WhatsApp</span>
+                        </label>
+                        <div class="service-form-actions">
+                            <button type="button" class="ghost-btn" onclick="closeShiftCard()">Cancelar</button>
+                            <button type="submit" class="action-btn" id="shiftSubmitBtn">Aplicar</button>
+                        </div>
+                    </div>
+                    <div class="section-msg" id="shiftMsg" role="status" aria-live="polite"></div>
+                </form>
+
+                <!-- Mover una cita puntual -->
+                <form class="surface-card service-form-card" id="moveApptCard" onsubmit="submitMoveAppointment(event)" hidden>
+                    <h3 id="moveApptTitle">Mover cita</h3>
+                    <input type="hidden" id="moveApptId">
+                    <div class="move-form-grid">
+                        <div class="service-field">
+                            <label for="moveDate">Nueva fecha</label>
+                            <input type="date" class="control-input" id="moveDate" required>
+                        </div>
+                        <div class="service-field">
+                            <label for="moveTime">Nueva hora</label>
+                            <input type="time" class="control-input" id="moveTime" required>
+                        </div>
+                        <div class="service-field">
+                            <label for="moveStylist">Estilista</label>
+                            <select class="control-input" id="moveStylist">
+                                <option value="">Automático (disponible)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="service-form-footer">
+                        <label class="notify-check-label">
+                            <input type="checkbox" id="moveNotify" checked>
+                            <span>Avisar a la clienta por WhatsApp</span>
+                        </label>
+                        <div class="service-form-actions">
+                            <button type="button" class="ghost-btn" onclick="closeMoveCard()">Cancelar</button>
+                            <button type="submit" class="action-btn" id="moveSubmitBtn">Guardar cambio</button>
+                        </div>
+                    </div>
+                    <div class="section-msg" id="moveMsg" role="status" aria-live="polite"></div>
+                </form>
 
                 <div class="surface-card">
                     <div id="appointmentsLoading" class="loading">Cargando citas...</div>
@@ -1544,6 +2262,7 @@
                                     <th scope="col">Servicio</th>
                                     <th scope="col">Estilista</th>
                                     <th scope="col">Estado</th>
+                                    <th scope="col" style="text-align: right;">Acción</th>
                                 </tr>
                             </thead>
                             <tbody id="appointmentsBody"></tbody>
@@ -1558,15 +2277,226 @@
                 <div class="summary-strip" id="statsGrid" aria-label="Resumen de los últimos 7 días">
                     <span class="summary-label">Últimos 7 días</span>
                     <div class="summary-items">
-                        <span class="summary-item"><strong id="statConfirmed">0</strong> confirmadas</span>
+                        <span class="summary-item"><strong id="statConfirmed">0</strong> programadas</span>
                         <span class="summary-item"><strong id="statCompleted">0</strong> completadas</span>
                         <span class="summary-item"><strong id="statCancelled">0</strong> canceladas</span>
-                        <span class="summary-item"><strong id="statNoShow">0</strong> no-shows</span>
+                        <span class="summary-item"><strong id="statNoShow">0</strong> reagendadas</span>
                     </div>
                 </div>
             </section>
 
-            <!-- Tab 2: Conversaciones (Modo Asesor) -->
+            <!-- Tab 2: Servicios -->
+            <section id="panelServices" class="panel-inner" role="tabpanel" aria-labelledby="tab-services" hidden>
+                <div class="page-head">
+                    <div>
+                        <h2 class="page-title">Servicios</h2>
+                        <p class="page-subtitle"><span id="servicesSummary">0 activos</span> · Catálogo del bot en WhatsApp</p>
+                    </div>
+                    <button type="button" class="action-btn" id="newServiceBtn" onclick="openServiceForm()">Nuevo servicio</button>
+                </div>
+
+                <form class="surface-card service-form-card" id="serviceFormCard" onsubmit="saveService(event)" hidden>
+                    <h3 id="serviceFormTitle">Nuevo servicio</h3>
+                    <input type="hidden" id="serviceEditId">
+                    <div class="service-form-grid">
+                        <div class="service-field">
+                            <label for="serviceName">Nombre</label>
+                            <input type="text" class="control-input" id="serviceName" maxlength="255" placeholder="Ej. Corte de cabello" required>
+                        </div>
+                        <div class="service-field">
+                            <label for="serviceCategory">Categoría</label>
+                            <input type="text" class="control-input" id="serviceCategory" maxlength="120" list="serviceCategoriesList" placeholder="Ej. Peluquería">
+                            <datalist id="serviceCategoriesList"></datalist>
+                        </div>
+                        <div class="service-field">
+                            <label for="servicePrice">Precio (USD)</label>
+                            <input type="number" class="control-input" id="servicePrice" min="0" step="0.01" placeholder="15.00" required>
+                        </div>
+                        <div class="service-field">
+                            <label for="serviceDuration">Duración (min)</label>
+                            <input type="number" class="control-input" id="serviceDuration" min="5" max="600" step="1" value="30" required>
+                        </div>
+                    </div>
+                    <div class="service-form-footer">
+                        <div class="admin-msg" id="serviceFormMsg" role="status" aria-live="polite"></div>
+                        <div class="service-form-actions">
+                            <button type="button" class="ghost-btn danger" id="serviceDeleteBtn" hidden onclick="deleteService()">Eliminar</button>
+                            <button type="button" class="ghost-btn" onclick="closeServiceForm()">Cancelar</button>
+                            <button type="submit" class="action-btn" id="serviceSaveBtn">Guardar</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="surface-card">
+                    <div id="servicesLoading" class="loading">Cargando servicios...</div>
+
+                    <div class="table-wrapper" tabindex="0" role="region" aria-label="Catálogo de servicios">
+                        <table class="services-table" id="servicesTable" style="display: none;">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Servicio</th>
+                                    <th scope="col">Categoría</th>
+                                    <th scope="col" class="num-col">Duración</th>
+                                    <th scope="col" class="num-col">Precio</th>
+                                    <th scope="col" style="text-align: right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="servicesEmptyState" style="display: none;">
+                        Aún no hay servicios registrados.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Horario y Equipo -->
+            <section id="panelSchedule" class="panel-inner" role="tabpanel" aria-labelledby="tab-schedule" hidden>
+                <!-- Bloque 1: Horario semanal -->
+                <div class="page-head">
+                    <div>
+                        <h2 class="page-title">Horario</h2>
+                        <p class="page-subtitle">Plantilla semanal · el bot sugiere turnos cada 30 min</p>
+                    </div>
+                    <div class="controls-row">
+                        <button type="button" class="ghost-btn bordered" onclick="copyMondayToWeekdays()">Copiar L–V</button>
+                        <button type="button" class="action-btn" id="saveHoursBtn" onclick="saveBusinessHours()">Guardar horario</button>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="hours-rows" id="hoursRows"></div>
+                </div>
+                <div class="section-msg" id="hoursMsg" role="status" aria-live="polite"></div>
+
+                <!-- Bloque 2: Días cerrados y horarios especiales -->
+                <div class="schedule-block">
+                    <div class="page-head">
+                        <div>
+                            <h2 class="page-title">Días cerrados y especiales</h2>
+                            <p class="page-subtitle">Feriados, capacitaciones u horarios distintos a la plantilla</p>
+                        </div>
+                    </div>
+
+                    <form class="surface-card override-form-card" id="overrideForm" onsubmit="saveScheduleOverride(event)">
+                        <div class="override-form-grid">
+                            <div class="service-field">
+                                <label for="overrideDate">Fecha</label>
+                                <input type="date" class="control-input" id="overrideDate" required>
+                            </div>
+                            <div class="service-field">
+                                <label for="overrideMode">Tipo</label>
+                                <select class="control-input" id="overrideMode" onchange="toggleOverrideMode()">
+                                    <option value="closed">Cerrado todo el día</option>
+                                    <option value="special">Horario especial</option>
+                                </select>
+                            </div>
+                            <div class="override-time-group" id="overrideTimeGroup" hidden>
+                                <div class="service-field">
+                                    <label for="overrideStart">Desde</label>
+                                    <input type="time" class="control-input" id="overrideStart" value="09:00">
+                                </div>
+                                <div class="service-field">
+                                    <label for="overrideEnd">Hasta</label>
+                                    <input type="time" class="control-input" id="overrideEnd" value="13:00">
+                                </div>
+                            </div>
+                            <div class="service-field">
+                                <label for="overrideReason">Motivo (opcional)</label>
+                                <input type="text" class="control-input" id="overrideReason" maxlength="200" placeholder="Ej. Navidad">
+                            </div>
+                            <button type="submit" class="action-btn" id="saveOverrideBtn">Agregar</button>
+                        </div>
+                    </form>
+                    <div class="section-msg" id="overrideMsg" role="status" aria-live="polite" style="margin-top: 0; margin-bottom: 12px;"></div>
+
+                    <div class="surface-card">
+                        <div class="overrides-list" id="overridesList"></div>
+                        <div class="empty-state" id="overridesEmptyState" style="display: none; padding: 28px 20px;">
+                            No hay excepciones próximas cargadas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque 3: Equipo (Estilistas y habilidades) -->
+                <div class="schedule-block">
+                    <div class="page-head">
+                        <div>
+                            <h2 class="page-title">Equipo</h2>
+                            <p class="page-subtitle"><span id="stylistsSummary">0 activas</span> · El asistente asigna solo a quienes realizan el servicio</p>
+                        </div>
+                        <button type="button" class="action-btn" id="newStylistBtn" onclick="openStylistForm()">Nueva estilista</button>
+                    </div>
+
+                    <form class="surface-card service-form-card" id="stylistFormCard" onsubmit="saveStylist(event)" hidden>
+                        <h3 id="stylistFormTitle">Nueva estilista</h3>
+                        <input type="hidden" id="stylistEditId">
+                        <div class="stylist-form-grid">
+                            <div class="service-field">
+                                <label for="stylistName">Nombre</label>
+                                <input type="text" class="control-input" id="stylistName" maxlength="255" placeholder="Ej. Camila" required>
+                            </div>
+                            <div class="service-field">
+                                <label for="stylistPhone">WhatsApp (opcional)</label>
+                                <input type="text" class="control-input" id="stylistPhone" placeholder="593999999999">
+                            </div>
+                            <div class="service-field">
+                                <label for="stylistSpecialty">Nota / Rol (opcional)</label>
+                                <input type="text" class="control-input" id="stylistSpecialty" maxlength="255" placeholder="Ej. Colorista">
+                            </div>
+                        </div>
+
+                        <div class="skills-box">
+                            <span class="summary-label" style="font-size: 11px;">Servicios que realiza</span>
+                            <div class="skills-mode-row">
+                                <label class="skills-radio-label">
+                                    <input type="radio" name="stylistSkillsMode" id="skillsModeAll" value="all" checked onchange="toggleSkillsMode()">
+                                    <span>Todos los servicios</span>
+                                </label>
+                                <label class="skills-radio-label">
+                                    <input type="radio" name="stylistSkillsMode" id="skillsModeSpecific" value="specific" onchange="toggleSkillsMode()">
+                                    <span>Servicios específicos</span>
+                                </label>
+                            </div>
+                            <div class="skills-checklist" id="stylistSkillsChecklist" hidden></div>
+                        </div>
+
+                        <div class="service-form-footer">
+                            <div class="admin-msg" id="stylistFormMsg" role="status" aria-live="polite"></div>
+                            <div class="service-form-actions">
+                                <button type="button" class="ghost-btn danger" id="stylistDeleteBtn" hidden onclick="deleteStylist()">Eliminar</button>
+                                <button type="button" class="ghost-btn" onclick="closeStylistForm()">Cancelar</button>
+                                <button type="submit" class="action-btn" id="stylistSaveBtn">Guardar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="surface-card">
+                        <div id="stylistsLoading" class="loading">Cargando equipo...</div>
+
+                        <div class="table-wrapper" tabindex="0" role="region" aria-label="Equipo del salón">
+                            <table class="stylists-table" id="stylistsTable" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Estilista</th>
+                                        <th scope="col">WhatsApp</th>
+                                        <th scope="col">Servicios</th>
+                                        <th scope="col" style="text-align: right;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stylistsBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="empty-state" id="stylistsEmptyState" style="display: none;">
+                            Aún no hay estilistas registradas. Agrega al menos una para que el bot pueda agendar.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 4: Conversaciones (Modo Asesor) -->
             <section id="panelAdvisor" class="panel-inner wide" role="tabpanel" aria-labelledby="tab-advisor" hidden>
                 <div class="page-head">
                     <h2 class="page-title">Conversaciones</h2>
@@ -1659,8 +2589,14 @@
     <script>
         const API_BASE = window.location.origin;
         let currentSalonId = null;
+        let currentSalonTimezone = 'UTC';
         let currentToken = null;
         let currentRole = null;
+        let salonsCache = [];
+        let salonRequestSeq = 0;
+        let messagesRequestSeq = 0;
+        let sseReconnectTimer = null;
+        let lastMessagesSignature = '';
 
         function togglePasswordVisibility() {
             const input = document.getElementById('password');
@@ -1689,11 +2625,44 @@
 
         const TAB_PANELS = {
             hoy: { tab: 'tab-hoy', panel: 'panelHoy' },
+            services: { tab: 'tab-services', panel: 'panelServices' },
+            schedule: { tab: 'tab-schedule', panel: 'panelSchedule' },
             advisor: { tab: 'tab-advisor', panel: 'panelAdvisor' },
             admin: { tab: 'tab-admin', panel: 'panelAdmin' },
         };
 
+        const DEFAULT_SERVICE_CATEGORIES = [
+            'Peluquería',
+            'Colorimetría',
+            'Uñas',
+            'Cejas y pestañas',
+            'Estética',
+            'Barbería',
+        ];
+
+        const WEEK_DAYS = [
+            'Lunes',
+            'Martes',
+            'Miércoles',
+            'Jueves',
+            'Viernes',
+            'Sábado',
+            'Domingo',
+        ];
+
         let lastAppointments = [];
+        let servicesCache = [];
+        let stylistsCache = [];
+        let overridesCache = [];
+        let hoursDraft = {
+            '0': [['09:00', '12:00'], ['13:30', '17:00']],
+            '1': [['09:00', '12:00'], ['13:30', '17:00']],
+            '2': [['09:00', '12:00'], ['13:30', '17:00']],
+            '3': [['09:00', '12:00'], ['13:30', '17:00']],
+            '4': [['09:00', '12:00'], ['13:30', '17:00']],
+            '5': [['09:00', '12:00'], ['13:30', '17:00']],
+            '6': [['09:00', '12:00'], ['13:30', '17:00']],
+        };
 
         function switchTab(tabName) {
             if (!TAB_PANELS[tabName]) return;
@@ -1709,8 +2678,14 @@
                 panelEl.hidden = !active;
             });
 
-            if (tabName === 'advisor') {
+            if (tabName === 'services') {
+                loadServices();
+            } else if (tabName === 'schedule') {
+                loadSchedule();
+            } else if (tabName === 'advisor') {
                 loadConversations();
+            } else if (tabName === 'admin') {
+                loadAdminUsers();
             }
         }
 
@@ -1741,17 +2716,69 @@
 
         initTabKeyboardNav();
 
-        function setToday() {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            document.getElementById('filterDate').value = `${yyyy}-${mm}-${dd}`;
-            document.getElementById('todayDate').textContent = now.toLocaleDateString('es-ES', {
+        function safeSalonTimeZone() {
+            try {
+                new Intl.DateTimeFormat('en-CA', { timeZone: currentSalonTimezone || 'UTC' });
+                return currentSalonTimezone || 'UTC';
+            } catch (e) {
+                return 'UTC';
+            }
+        }
+
+        function formatDateInSalonTZ(dateObj = new Date()) {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: safeSalonTimeZone(),
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            }).formatToParts(dateObj);
+            const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+            return `${map.year}-${map.month}-${map.day}`;
+        }
+
+        function formatTimeInSalonTZ(dateObj = new Date()) {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: safeSalonTimeZone(),
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }).formatToParts(dateObj);
+            const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+            const hh = map.hour === '24' ? '00' : map.hour;
+            return `${hh}:${map.minute}`;
+        }
+
+        function updateDateSubtitle(dateStr = null) {
+            const target = dateStr || document.getElementById('filterDate').value;
+            const el = document.getElementById('todayDate');
+            if (!el) return;
+            if (!target) {
+                el.textContent = '-';
+                return;
+            }
+            const parts = String(target).split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) {
+                el.textContent = target;
+                return;
+            }
+            const utcNoon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
+            el.textContent = utcNoon.toLocaleDateString('es-ES', {
+                timeZone: 'UTC',
                 weekday: 'long',
                 day: 'numeric',
-                month: 'long'
+                month: 'long',
             });
+        }
+
+        function setToday() {
+            const todayStr = formatDateInSalonTZ(new Date());
+            document.getElementById('filterDate').value = todayStr;
+            updateDateSubtitle(todayStr);
+        }
+
+        function onFilterDateChange() {
+            updateDateSubtitle();
+            loadAppointments();
         }
 
         async function handleLogin(event) {
@@ -1771,7 +2798,7 @@
                 });
 
                 if (!response.ok) {
-                    const error = await response.json();
+                    const error = await response.json().catch(() => ({}));
                     throw new Error(error.detail || 'Credenciales inválidas');
                 }
 
@@ -1792,18 +2819,24 @@
         }
 
         async function loadStats() {
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            if (!reqSalonId || !currentToken) return;
             try {
                 const response = await fetch(
-                    `${API_BASE}/api/salons/${currentSalonId}/stats?days=7`,
+                    `${API_BASE}/api/salons/${reqSalonId}/stats?days=7`,
                     { headers: { 'Authorization': `Bearer ${currentToken}` } }
                 );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
                 if (response.status === 401) return logout();
+                if (!response.ok) return;
                 const data = await response.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
 
-                document.getElementById('statConfirmed').textContent = data.confirmed;
-                document.getElementById('statCancelled').textContent = data.cancelled;
-                document.getElementById('statNoShow').textContent = data.no_show;
-                document.getElementById('statCompleted').textContent = data.completed;
+                document.getElementById('statConfirmed').textContent = data.scheduled ?? data.confirmed ?? 0;
+                document.getElementById('statCancelled').textContent = data.cancelled ?? 0;
+                document.getElementById('statNoShow').textContent = data.rescheduled ?? data.no_show ?? 0;
+                document.getElementById('statCompleted').textContent = data.completed ?? 0;
             } catch (error) {
                 console.error('Error loading stats:', error);
             }
@@ -1814,19 +2847,83 @@
             connectSSE(date);
         }
 
+        function resetChatUI() {
+            selectedWaId = null;
+            selectedHumanMode = false;
+            lastMessagesSignature = '';
+            messagesRequestSeq++;
+            const peerName = document.getElementById('chatPeerName');
+            const peerSub = document.getElementById('chatPeerSub');
+            const replyInput = document.getElementById('chatReplyInput');
+            const replyBtn = document.getElementById('chatReplyBtn');
+            const toggleBtn = document.getElementById('advisorToggleBtn');
+            const box = document.getElementById('chatMessages');
+            if (peerName) peerName.textContent = 'Selecciona una conversación';
+            if (peerSub) peerSub.textContent = '';
+            if (replyInput) {
+                replyInput.value = '';
+                replyInput.disabled = true;
+            }
+            if (replyBtn) replyBtn.disabled = true;
+            if (toggleBtn) toggleBtn.style.display = 'none';
+            if (box) {
+                box.innerHTML = '<div class="chat-empty">Elige un chat de la izquierda para ver los mensajes o responder manualmente.</div>';
+            }
+        }
+
         function logout() {
-            if (eventSource) eventSource.close();
+            salonRequestSeq++;
+            if (sseReconnectTimer) {
+                clearTimeout(sseReconnectTimer);
+                sseReconnectTimer = null;
+            }
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
             if (advisorInterval) {
                 clearInterval(advisorInterval);
                 advisorInterval = null;
             }
-            selectedWaId = null;
-            selectedHumanMode = false;
+            resetChatUI();
             lastAppointments = [];
+            servicesCache = [];
+            stylistsCache = [];
+            overridesCache = [];
+            salonsCache = [];
+            hoursDraft = {
+                '0': [['09:00', '12:00'], ['13:30', '17:00']],
+                '1': [['09:00', '12:00'], ['13:30', '17:00']],
+                '2': [['09:00', '12:00'], ['13:30', '17:00']],
+                '3': [['09:00', '12:00'], ['13:30', '17:00']],
+                '4': [['09:00', '12:00'], ['13:30', '17:00']],
+                '5': [['09:00', '12:00'], ['13:30', '17:00']],
+                '6': [['09:00', '12:00'], ['13:30', '17:00']],
+            };
+            ['appointmentsBody', 'servicesBody', 'stylistsBody', 'overridesList', 'hoursRows', 'adminUsersBody', 'conversationsList'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+            const ownerPhone = document.getElementById('ownerPhoneInput');
+            if (ownerPhone) ownerPhone.value = '';
+            const selector = document.getElementById('salonSelector');
+            if (selector) selector.innerHTML = '';
+            const staticName = document.getElementById('salonStaticName');
+            if (staticName) {
+                staticName.textContent = '';
+                staticName.style.display = 'none';
+            }
+            const shiftFrom = document.getElementById('shiftFromTime');
+            if (shiftFrom) shiftFrom.value = '';
+            closeServiceForm();
+            closeStylistForm();
+            closeShiftCard();
+            closeMoveCard();
             localStorage.removeItem('username');
             localStorage.removeItem('token');
             localStorage.removeItem('authenticated');
             currentSalonId = null;
+            currentSalonTimezone = 'UTC';
             currentToken = null;
             currentRole = null;
             document.getElementById('tab-admin').hidden = true;
@@ -1835,6 +2932,17 @@
             document.getElementById('loginWrapper').style.display = 'flex';
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('loginForm').reset();
+            const pwInput = document.getElementById('password');
+            const eye = document.getElementById('eyeIcon');
+            const eyeOff = document.getElementById('eyeOffIcon');
+            const pwBtn = document.getElementById('togglePasswordBtn');
+            if (pwInput) pwInput.type = 'password';
+            if (eye) eye.style.display = 'block';
+            if (eyeOff) eyeOff.style.display = 'none';
+            if (pwBtn) {
+                pwBtn.setAttribute('aria-pressed', 'false');
+                pwBtn.setAttribute('aria-label', 'Mostrar contraseña');
+            }
         }
 
         let eventSource = null;
@@ -1846,22 +2954,26 @@
             if (advisorInterval) clearInterval(advisorInterval);
             loadConversations();
             advisorInterval = setInterval(() => {
-                if (!currentSalonId || !currentToken) return;
+                if (document.hidden || !currentSalonId || !currentToken) return;
                 loadConversations(true);
                 if (selectedWaId) loadMessages(selectedWaId, true);
             }, 4000);
         }
 
         async function loadConversations(silent = false) {
-            if (!currentSalonId || !currentToken) return;
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            if (!reqSalonId || !currentToken) return;
             try {
                 const response = await fetch(
-                    `${API_BASE}/api/salons/${currentSalonId}/conversations`,
+                    `${API_BASE}/api/salons/${reqSalonId}/conversations`,
                     { headers: { 'Authorization': `Bearer ${currentToken}` } }
                 );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
                 if (response.status === 401) return logout();
                 if (!response.ok) return;
                 const data = await response.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
 
                 const ownerInput = document.getElementById('ownerPhoneInput');
                 if (!silent && document.activeElement !== ownerInput) {
@@ -1945,6 +3057,7 @@
 
         async function selectConversation(waId) {
             selectedWaId = waId;
+            lastMessagesSignature = '';
             document.getElementById('chatReplyInput').disabled = false;
             document.getElementById('chatReplyBtn').disabled = false;
             await loadMessages(waId, false);
@@ -1952,26 +3065,36 @@
         }
 
         async function loadMessages(waId, silent = false) {
-            if (!currentSalonId || !currentToken || !waId) return;
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            const reqMsgSeq = ++messagesRequestSeq;
+            if (!reqSalonId || !currentToken || !waId) return;
             try {
                 const response = await fetch(
-                    `${API_BASE}/api/salons/${currentSalonId}/conversations/${encodeURIComponent(waId)}/messages`,
+                    `${API_BASE}/api/salons/${reqSalonId}/conversations/${encodeURIComponent(waId)}/messages`,
                     { headers: { 'Authorization': `Bearer ${currentToken}` } }
                 );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq || waId !== selectedWaId || reqMsgSeq !== messagesRequestSeq) return;
                 if (response.status === 401) return logout();
                 if (!response.ok) return;
                 const data = await response.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq || waId !== selectedWaId || reqMsgSeq !== messagesRequestSeq) return;
 
                 document.getElementById('chatPeerName').textContent = data.client_name || waId;
                 document.getElementById('chatPeerSub').textContent = waId;
                 selectedHumanMode = !!data.human_mode;
                 updateAdvisorToggleUI();
 
+                const msgs = data.messages || [];
+                const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+                const signature = `${waId}:${msgs.length}:${lastMsg ? (lastMsg.id || lastMsg.created_at || '') : ''}:${selectedHumanMode}`;
+                if (silent && signature === lastMessagesSignature) return;
+                lastMessagesSignature = signature;
+
                 const box = document.getElementById('chatMessages');
                 const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
                 box.innerHTML = '';
 
-                const msgs = data.messages || [];
                 if (msgs.length === 0) {
                     const empty = document.createElement('div');
                     empty.className = 'chat-empty';
@@ -1989,7 +3112,7 @@
                     const meta = document.createElement('span');
                     meta.className = 'chat-meta';
                     const roleLabel = sender === 'client' ? 'Cliente' : (sender === 'advisor' ? 'Asesor' : 'Bot');
-                    const ts = m.created_at ? new Date(m.created_at + (m.created_at.endsWith('Z') ? '' : 'Z')).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+                    const ts = m.created_at ? new Date(m.created_at + (m.created_at.endsWith('Z') ? '' : 'Z')).toLocaleTimeString('es-ES', { timeZone: safeSalonTimeZone(), hour: '2-digit', minute: '2-digit' }) : '';
                     meta.textContent = ts ? `${roleLabel} · ${ts}` : roleLabel;
                     bubble.appendChild(meta);
 
@@ -2070,9 +3193,11 @@
                 console.error('Error sending reply:', error);
                 alert('Error de red al enviar el mensaje');
             } finally {
-                btn.disabled = false;
-                input.disabled = false;
-                input.focus();
+                if (currentToken && currentSalonId && selectedWaId) {
+                    btn.disabled = false;
+                    input.disabled = false;
+                    input.focus();
+                }
             }
         }
 
@@ -2109,6 +3234,7 @@
                 btn.textContent = 'Guardar';
             } finally {
                 btn.disabled = false;
+                if (btn.textContent === 'Guardando...') btn.textContent = 'Guardar';
             }
         }
 
@@ -2165,7 +3291,11 @@
                 const meRes = await fetch(`${API_BASE}/api/auth/me`, {
                     headers: { 'Authorization': `Bearer ${currentToken}` }
                 });
-                if (!meRes.ok) return logout();
+                if (meRes.status === 401 || meRes.status === 403) return logout();
+                if (!meRes.ok) {
+                    showError('Error temporal del servidor al verificar sesión. Intenta de nuevo.');
+                    return;
+                }
                 const me = await meRes.json();
                 currentRole = me.role;
 
@@ -2181,7 +3311,7 @@
                 }
             } catch (error) {
                 console.error('Error entering dashboard:', error);
-                logout();
+                showError('No se pudo conectar con el servidor. Revisa tu conexión.');
             }
         }
 
@@ -2212,7 +3342,7 @@
                     btn.type = 'button';
                     btn.className = 'action-btn ' + (u.is_active ? 'warning' : 'success');
                     btn.textContent = u.is_active ? 'Desactivar' : 'Activar';
-                    btn.addEventListener('click', () => adminToggleUser(u.id, !u.is_active));
+                    btn.addEventListener('click', () => adminToggleUser(u.id, !u.is_active, btn));
                     tdAct.appendChild(btn);
 
                     tr.append(tdEmail, tdRole, tdSalon, tdStatus, tdAct);
@@ -2226,9 +3356,11 @@
         async function adminCreateUser(event) {
             event.preventDefault();
             const msg = document.getElementById('adminUserMsg');
+            const btn = event.target.querySelector('button[type="submit"]');
             const email = document.getElementById('adminUserEmail').value.trim();
             const role = document.getElementById('adminUserRole').value;
             const salonId = role === 'owner' ? document.getElementById('adminUserSalon').value : null;
+            if (btn) btn.disabled = true;
             msg.textContent = 'Guardando...';
             try {
                 const res = await fetch(`${API_BASE}/api/admin/users`, {
@@ -2239,6 +3371,7 @@
                     },
                     body: JSON.stringify({ email, role, salon_id: salonId || null }),
                 });
+                if (res.status === 401) return logout();
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     msg.textContent = data.detail || 'Error al autorizar correo';
@@ -2249,10 +3382,13 @@
                 loadAdminUsers();
             } catch (e) {
                 msg.textContent = 'Error de red';
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
-        async function adminToggleUser(userId, active) {
+        async function adminToggleUser(userId, active, btnEl = null) {
+            if (btnEl) btnEl.disabled = true;
             try {
                 const res = await fetch(`${API_BASE}/api/admin/users/${encodeURIComponent(userId)}`, {
                     method: 'PATCH',
@@ -2262,18 +3398,31 @@
                     },
                     body: JSON.stringify({ is_active: active }),
                 });
-                if (res.ok) loadAdminUsers();
+                if (res.status === 401) return logout();
+                if (!res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    const msg = document.getElementById('adminUserMsg');
+                    if (msg) msg.textContent = data.detail || 'No se pudo actualizar el usuario';
+                    return;
+                }
+                loadAdminUsers();
             } catch (e) {
                 console.error('Error updating user:', e);
+                const msg = document.getElementById('adminUserMsg');
+                if (msg) msg.textContent = 'Error de red al actualizar usuario';
+            } finally {
+                if (btnEl) btnEl.disabled = false;
             }
         }
 
         async function adminCreateSalon(event) {
             event.preventDefault();
             const msg = document.getElementById('adminSalonMsg');
+            const btn = event.target.querySelector('button[type="submit"]');
             const name = document.getElementById('adminSalonName').value.trim();
             const waPhoneId = document.getElementById('adminSalonPhoneId').value.trim();
             const ownerPhone = document.getElementById('adminSalonOwnerPhone').value.trim() || null;
+            if (btn) btn.disabled = true;
             msg.textContent = 'Creando...';
             try {
                 const res = await fetch(`${API_BASE}/api/admin/salons`, {
@@ -2284,6 +3433,7 @@
                     },
                     body: JSON.stringify({ name, wa_phone_number_id: waPhoneId, owner_phone: ownerPhone }),
                 });
+                if (res.status === 401) return logout();
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     msg.textContent = data.detail || 'Error al crear salón';
@@ -2296,11 +3446,14 @@
                 await loadSalons();
             } catch (e) {
                 msg.textContent = 'Error de red';
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
         async function loadSalons() {
             try {
+                const prevSalonId = currentSalonId;
                 const response = await fetch(`${API_BASE}/api/salons`, {
                     headers: { 'Authorization': `Bearer ${currentToken}` }
                 });
@@ -2316,6 +3469,7 @@
                 adminSalonSelect.innerHTML = '<option value="">Selecciona un salón...</option>';
 
                 const salons = data.salons || [];
+                salonsCache = salons;
                 if (salons.length > 0) {
                     salons.forEach(salon => {
                         const option = document.createElement('option');
@@ -2327,6 +3481,10 @@
                         adminSalonSelect.appendChild(adminOpt);
                     });
 
+                    if (prevSalonId && salons.some(s => s.id === prevSalonId)) {
+                        selector.value = prevSalonId;
+                    }
+
                     if (currentRole === 'owner') {
                         selector.style.display = 'none';
                         staticName.textContent = salons[0].name;
@@ -2336,13 +3494,47 @@
                         staticName.style.display = 'none';
                     }
 
-                    currentSalonId = selector.value;
+                    const nextSalonId = selector.value;
+                    const salonChanged = nextSalonId !== prevSalonId;
+                    currentSalonId = nextSalonId;
+                    const activeSalon = salons.find(s => s.id === currentSalonId);
+                    currentSalonTimezone = (activeSalon && activeSalon.timezone) ? activeSalon.timezone : 'UTC';
+                    if (salonChanged) {
+                        salonRequestSeq++;
+                        resetChatUI();
+                        servicesCache = [];
+                        stylistsCache = [];
+                        overridesCache = [];
+                        lastAppointments = [];
+                        setToday();
+                    }
                     loadStats();
+                    loadSchedule();
                     connectSSE();
                     startAdvisorPolling();
                 } else {
+                    salonRequestSeq++;
+                    currentSalonId = null;
+                    currentSalonTimezone = 'UTC';
+                    if (sseReconnectTimer) {
+                        clearTimeout(sseReconnectTimer);
+                        sseReconnectTimer = null;
+                    }
+                    if (eventSource) {
+                        eventSource.close();
+                        eventSource = null;
+                    }
+                    if (advisorInterval) {
+                        clearInterval(advisorInterval);
+                        advisorInterval = null;
+                    }
+                    resetChatUI();
                     selector.innerHTML = '<option value="">No hay salones disponibles</option>';
                     staticName.style.display = 'none';
+                    const convList = document.getElementById('conversationsList');
+                    if (convList) convList.innerHTML = '<div class="chat-empty">No hay salones disponibles.</div>';
+                    document.getElementById('appointmentsLoading').style.display = 'none';
+                    document.getElementById('emptyState').style.display = 'block';
                 }
             } catch (error) {
                 showError('Error al cargar salones');
@@ -2351,28 +3543,1251 @@
         }
 
         function changeSalon() {
+            salonRequestSeq++;
+            if (sseReconnectTimer) {
+                clearTimeout(sseReconnectTimer);
+                sseReconnectTimer = null;
+            }
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+            if (advisorInterval) {
+                clearInterval(advisorInterval);
+                advisorInterval = null;
+            }
             currentSalonId = document.getElementById('salonSelector').value;
-            selectedWaId = null;
-            selectedHumanMode = false;
-            document.getElementById('chatPeerName').textContent = 'Selecciona una conversación';
-            document.getElementById('chatPeerSub').textContent = '';
-            document.getElementById('chatReplyInput').disabled = true;
-            document.getElementById('chatReplyBtn').disabled = true;
-            document.getElementById('advisorToggleBtn').style.display = 'none';
-            const box = document.getElementById('chatMessages');
-            box.innerHTML = '<div class="chat-empty">Elige un chat de la izquierda para ver los mensajes o responder manualmente.</div>';
+            const activeSalon = salonsCache.find(s => s.id === currentSalonId);
+            currentSalonTimezone = (activeSalon && activeSalon.timezone) ? activeSalon.timezone : 'UTC';
+            resetChatUI();
+            lastAppointments = [];
+            servicesCache = [];
+            stylistsCache = [];
+            overridesCache = [];
+            closeServiceForm();
+            closeStylistForm();
+            closeShiftCard();
+            closeMoveCard();
+            document.getElementById('hoursMsg').textContent = '';
+            document.getElementById('overrideMsg').textContent = '';
+            const shiftFrom = document.getElementById('shiftFromTime');
+            if (shiftFrom) shiftFrom.value = '';
             if (currentSalonId) {
+                setToday();
                 loadStats();
-                if (eventSource) eventSource.close();
+                loadSchedule();
                 connectSSE();
                 startAdvisorPolling();
+            } else {
+                const convList = document.getElementById('conversationsList');
+                if (convList) convList.innerHTML = '<div class="chat-empty">Selecciona un salón.</div>';
+                document.getElementById('appointmentsLoading').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+            }
+        }
+
+        // ─── Horario semanal, Excepciones y Equipo ─────────────────────────────
+
+        function setSectionMsg(id, text, kind = '') {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'section-msg' + (kind ? ` ${kind}` : '');
+        }
+
+        async function loadSchedule() {
+            if (!currentSalonId || !currentToken) return;
+            if (servicesCache.length === 0) {
+                await loadServices();
+            }
+            await Promise.all([
+                loadBusinessHours(),
+                loadScheduleOverrides(),
+                loadStylists(),
+            ]);
+        }
+
+        async function loadBusinessHours() {
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            if (!reqSalonId || !currentToken) return;
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(reqSalonId)}/hours`,
+                    { headers: { 'Authorization': `Bearer ${currentToken}` } }
+                );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                if (res.status === 401) return logout();
+                if (!res.ok) return;
+                const data = await res.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                if (data.hours) {
+                    const next = {};
+                    for (let d = 0; d < 7; d++) {
+                        const k = String(d);
+                        next[k] = Array.isArray(data.hours[k])
+                            ? data.hours[k].map(r => [r[0], r[1]])
+                            : [];
+                    }
+                    hoursDraft = next;
+                }
+                renderBusinessHours();
+            } catch (error) {
+                console.error('Error loading business hours:', error);
+            }
+        }
+
+        function renderBusinessHours() {
+            const container = document.getElementById('hoursRows');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (let d = 0; d < 7; d++) {
+                const dayKey = String(d);
+                const ranges = hoursDraft[dayKey] || [];
+                const isOpen = ranges.length > 0;
+
+                const row = document.createElement('div');
+                row.className = 'hour-row';
+
+                const toggleLabel = document.createElement('label');
+                toggleLabel.className = 'hour-day-toggle';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = isOpen;
+                cb.addEventListener('change', () => {
+                    hoursDraft[dayKey] = cb.checked ? [['09:00', '17:00']] : [];
+                    renderBusinessHours();
+                });
+                const daySpan = document.createElement('span');
+                daySpan.textContent = WEEK_DAYS[d];
+                toggleLabel.append(cb, daySpan);
+                row.appendChild(toggleLabel);
+
+                const rangesWrap = document.createElement('div');
+                rangesWrap.className = 'hour-ranges';
+
+                if (!isOpen) {
+                    const closed = document.createElement('span');
+                    closed.className = 'hour-closed-label';
+                    closed.textContent = 'Cerrado';
+                    rangesWrap.appendChild(closed);
+                } else {
+                    ranges.slice(0, 2).forEach((pair, idx) => {
+                        const pairWrap = document.createElement('div');
+                        pairWrap.className = 'hour-range-pair';
+
+                        const startInput = document.createElement('input');
+                        startInput.type = 'time';
+                        startInput.className = 'control-input';
+                        startInput.value = pair[0] || '09:00';
+                        startInput.setAttribute('aria-label', `${WEEK_DAYS[d]} inicio tramo ${idx + 1}`);
+                        startInput.addEventListener('change', () => {
+                            hoursDraft[dayKey][idx][0] = startInput.value;
+                        });
+
+                        const sep = document.createElement('span');
+                        sep.textContent = 'a';
+
+                        const endInput = document.createElement('input');
+                        endInput.type = 'time';
+                        endInput.className = 'control-input';
+                        endInput.value = pair[1] || '17:00';
+                        endInput.setAttribute('aria-label', `${WEEK_DAYS[d]} fin tramo ${idx + 1}`);
+                        endInput.addEventListener('change', () => {
+                            hoursDraft[dayKey][idx][1] = endInput.value;
+                        });
+
+                        pairWrap.append(startInput, sep, endInput);
+
+                        if (idx === 1) {
+                            const removeBtn = document.createElement('button');
+                            removeBtn.type = 'button';
+                            removeBtn.className = 'ghost-btn';
+                            removeBtn.style.padding = '4px 8px';
+                            removeBtn.style.fontSize = '12px';
+                            removeBtn.textContent = 'Quitar';
+                            removeBtn.addEventListener('click', () => {
+                                hoursDraft[dayKey].splice(1, 1);
+                                renderBusinessHours();
+                            });
+                            pairWrap.appendChild(removeBtn);
+                        }
+
+                        rangesWrap.appendChild(pairWrap);
+                    });
+
+                    if (ranges.length < 2) {
+                        const addBtn = document.createElement('button');
+                        addBtn.type = 'button';
+                        addBtn.className = 'ghost-btn';
+                        addBtn.style.padding = '4px 10px';
+                        addBtn.style.fontSize = '12px';
+                        addBtn.textContent = '+ Tramo';
+                        addBtn.addEventListener('click', () => {
+                            hoursDraft[dayKey].push(['13:30', '17:00']);
+                            renderBusinessHours();
+                        });
+                        rangesWrap.appendChild(addBtn);
+                    }
+                }
+
+                row.appendChild(rangesWrap);
+                container.appendChild(row);
+            }
+        }
+
+        function copyMondayToWeekdays() {
+            const monday = (hoursDraft['0'] || []).map(r => [r[0], r[1]]);
+            for (let d = 1; d <= 4; d++) {
+                hoursDraft[String(d)] = monday.map(r => [r[0], r[1]]);
+            }
+            renderBusinessHours();
+            setSectionMsg('hoursMsg', 'Horario del lunes copiado de lunes a viernes. Pulsa Guardar horario para aplicar.');
+        }
+
+        async function saveBusinessHours() {
+            if (!currentSalonId || !currentToken) return;
+            const btn = document.getElementById('saveHoursBtn');
+            btn.disabled = true;
+            setSectionMsg('hoursMsg', 'Guardando horario...');
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/hours`,
+                    {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ hours: hoursDraft }),
+                    }
+                );
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setSectionMsg('hoursMsg', data.detail || 'No se pudo guardar el horario.', 'err');
+                    return;
+                }
+                if (data.hours) hoursDraft = data.hours;
+                renderBusinessHours();
+                if (data.conflicts_count > 0) {
+                    const n = data.conflicts_count;
+                    const txt = n === 1
+                        ? 'Horario guardado. Aviso: hay 1 cita futura fuera del nuevo horario.'
+                        : `Horario guardado. Aviso: hay ${n} citas futuras fuera del nuevo horario.`;
+                    setSectionMsg('hoursMsg', txt, 'warn');
+                } else {
+                    setSectionMsg('hoursMsg', 'Horario guardado.');
+                }
+            } catch (e) {
+                setSectionMsg('hoursMsg', 'Error de red al guardar el horario.', 'err');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function toggleOverrideMode() {
+            const mode = document.getElementById('overrideMode').value;
+            document.getElementById('overrideTimeGroup').hidden = mode !== 'special';
+        }
+
+        async function loadScheduleOverrides() {
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            if (!reqSalonId || !currentToken) return;
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(reqSalonId)}/hours/overrides`,
+                    { headers: { 'Authorization': `Bearer ${currentToken}` } }
+                );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                if (res.status === 401) return logout();
+                if (!res.ok) return;
+                const data = await res.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                overridesCache = Array.isArray(data.overrides) ? data.overrides : [];
+                renderScheduleOverrides();
+            } catch (error) {
+                console.error('Error loading overrides:', error);
+            }
+        }
+
+        function renderScheduleOverrides() {
+            const list = document.getElementById('overridesList');
+            const empty = document.getElementById('overridesEmptyState');
+            if (!list || !empty) return;
+            list.innerHTML = '';
+
+            if (overridesCache.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            overridesCache.forEach(ov => {
+                const item = document.createElement('div');
+                item.className = 'override-item';
+
+                const meta = document.createElement('div');
+                meta.className = 'override-meta';
+
+                const dateEl = document.createElement('span');
+                dateEl.className = 'override-date';
+                const parts = String(ov.date).split('-').map(Number);
+                if (parts.length === 3) {
+                    const localD = new Date(parts[0], parts[1] - 1, parts[2]);
+                    dateEl.textContent = localD.toLocaleDateString('es-ES', {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short',
+                    });
+                } else {
+                    dateEl.textContent = ov.date;
+                }
+
+                const detailEl = document.createElement('span');
+                detailEl.className = 'override-detail';
+                if (ov.is_closed) {
+                    detailEl.textContent = 'Cerrado';
+                } else {
+                    const rangesText = (ov.ranges || []).map(r => `${r[0]}–${r[1]}`).join(', ');
+                    detailEl.textContent = rangesText ? `Especial: ${rangesText}` : 'Cerrado';
+                }
+
+                meta.append(dateEl, detailEl);
+                if (ov.reason) {
+                    const reasonEl = document.createElement('span');
+                    reasonEl.className = 'override-reason';
+                    reasonEl.textContent = `· ${ov.reason}`;
+                    meta.appendChild(reasonEl);
+                }
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'ghost-btn danger';
+                delBtn.style.padding = '5px 10px';
+                delBtn.style.fontSize = '12px';
+                delBtn.textContent = 'Quitar';
+                delBtn.addEventListener('click', () => deleteScheduleOverride(ov.id));
+
+                item.append(meta, delBtn);
+                list.appendChild(item);
+            });
+        }
+
+        async function saveScheduleOverride(event) {
+            event.preventDefault();
+            if (!currentSalonId || !currentToken) return;
+            const dateVal = document.getElementById('overrideDate').value;
+            const mode = document.getElementById('overrideMode').value;
+            const isClosed = mode !== 'special';
+            const reason = document.getElementById('overrideReason').value.trim() || null;
+            const ranges = isClosed
+                ? []
+                : [[
+                    document.getElementById('overrideStart').value,
+                    document.getElementById('overrideEnd').value,
+                ]];
+
+            const btn = document.getElementById('saveOverrideBtn');
+            btn.disabled = true;
+            setSectionMsg('overrideMsg', 'Guardando excepción...');
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/hours/overrides`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ date: dateVal, is_closed: isClosed, ranges, reason }),
+                    }
+                );
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setSectionMsg('overrideMsg', data.detail || 'No se pudo guardar la excepción.', 'err');
+                    return;
+                }
+                document.getElementById('overrideReason').value = '';
+                await loadScheduleOverrides();
+                if (data.conflicts_count > 0) {
+                    const n = data.conflicts_count;
+                    const txt = n === 1
+                        ? 'Excepción guardada. Aviso: hay 1 cita agendada ese día fuera del nuevo horario.'
+                        : `Excepción guardada. Aviso: hay ${n} citas agendadas ese día fuera del nuevo horario.`;
+                    setSectionMsg('overrideMsg', txt, 'warn');
+                } else {
+                    setSectionMsg('overrideMsg', 'Excepción guardada.');
+                }
+            } catch (e) {
+                setSectionMsg('overrideMsg', 'Error de red al guardar excepción.', 'err');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteScheduleOverride(overrideId) {
+            if (!currentSalonId || !currentToken || !overrideId) return;
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/hours/overrides/${encodeURIComponent(overrideId)}`,
+                    {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${currentToken}` },
+                    }
+                );
+                if (res.status === 401) return logout();
+                if (res.ok) {
+                    setSectionMsg('overrideMsg', '');
+                    await loadScheduleOverrides();
+                }
+            } catch (e) {
+                console.error('Error deleting override:', e);
+            }
+        }
+
+        async function loadStylists() {
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            if (!reqSalonId || !currentToken) return;
+            const loading = document.getElementById('stylistsLoading');
+            const table = document.getElementById('stylistsTable');
+            const empty = document.getElementById('stylistsEmptyState');
+            if (stylistsCache.length === 0) {
+                loading.style.display = 'block';
+                table.style.display = 'none';
+                empty.style.display = 'none';
+            }
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(reqSalonId)}/stylists`,
+                    { headers: { 'Authorization': `Bearer ${currentToken}` } }
+                );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                if (res.status === 401) return logout();
+                if (!res.ok) return;
+                const data = await res.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                stylistsCache = Array.isArray(data.stylists) ? data.stylists : [];
+                renderStylists();
+            } catch (error) {
+                console.error('Error loading stylists:', error);
+            } finally {
+                if (reqSalonId === currentSalonId && reqSeq === salonRequestSeq) {
+                    loading.style.display = 'none';
+                }
+            }
+        }
+
+        function describeStylistServices(serviceIds) {
+            if (!Array.isArray(serviceIds) || serviceIds.length === 0) {
+                return 'Todos los servicios';
+            }
+            const namesById = new Map(servicesCache.map(s => [s.id, s.name]));
+            const names = serviceIds.map(id => namesById.get(id)).filter(Boolean);
+            if (names.length === 0) return `${serviceIds.length} servicio(s)`;
+            if (names.length <= 3) return names.join(', ');
+            return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
+        }
+
+        function renderStylists() {
+            const tbody = document.getElementById('stylistsBody');
+            const table = document.getElementById('stylistsTable');
+            const empty = document.getElementById('stylistsEmptyState');
+            const summary = document.getElementById('stylistsSummary');
+
+            const activeCount = stylistsCache.filter(s => s.is_active).length;
+            summary.textContent = activeCount === 1 ? '1 activa' : `${activeCount} activas`;
+            refreshAppointmentStylistSelects();
+
+            tbody.innerHTML = '';
+            if (stylistsCache.length === 0) {
+                table.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            stylistsCache.forEach(st => {
+                const tr = document.createElement('tr');
+                if (!st.is_active) tr.className = 'is-inactive';
+
+                const thName = document.createElement('th');
+                thName.scope = 'row';
+                thName.className = 'service-name-cell';
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'service-name-text';
+                nameSpan.textContent = st.name;
+                thName.appendChild(nameSpan);
+                if (!st.is_active) {
+                    const tag = document.createElement('span');
+                    tag.className = 'service-inactive-tag';
+                    tag.textContent = 'Inactiva';
+                    thName.appendChild(tag);
+                }
+
+                const tdPhone = document.createElement('td');
+                tdPhone.className = 'stylist-cell';
+                tdPhone.textContent = st.phone_number || '—';
+
+                const tdSkills = document.createElement('td');
+                tdSkills.className = 'stylist-cell';
+                tdSkills.textContent = describeStylistServices(st.service_ids);
+
+                const tdActions = document.createElement('td');
+                const actionsWrap = document.createElement('div');
+                actionsWrap.className = 'service-row-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'ghost-btn';
+                editBtn.textContent = 'Editar';
+                editBtn.addEventListener('click', () => openStylistForm(st));
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = st.is_active ? 'ghost-btn' : 'ghost-btn bordered';
+                toggleBtn.textContent = st.is_active ? 'Desactivar' : 'Activar';
+                toggleBtn.addEventListener('click', () => toggleStylistActive(st));
+
+                actionsWrap.append(editBtn, toggleBtn);
+                tdActions.appendChild(actionsWrap);
+
+                tr.append(thName, tdPhone, tdSkills, tdActions);
+                tbody.appendChild(tr);
+            });
+
+            table.style.display = 'table';
+            empty.style.display = 'none';
+        }
+
+        function renderStylistSkillsChecklist(selectedIds = []) {
+            const container = document.getElementById('stylistSkillsChecklist');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const selectedSet = new Set(selectedIds || []);
+            if (servicesCache.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'admin-msg';
+                empty.textContent = 'Primero crea servicios en la pestaña Servicios.';
+                container.appendChild(empty);
+                return;
+            }
+
+            const byCat = new Map();
+            servicesCache.forEach(s => {
+                const cat = s.category || 'Otros';
+                if (!byCat.has(cat)) byCat.set(cat, []);
+                byCat.get(cat).push(s);
+            });
+
+            Array.from(byCat.keys()).sort((a, b) => a.localeCompare(b, 'es')).forEach(cat => {
+                const group = document.createElement('div');
+                const title = document.createElement('div');
+                title.className = 'skills-cat-title';
+                title.textContent = cat;
+                const grid = document.createElement('div');
+                grid.className = 'skills-items-grid';
+
+                byCat.get(cat).forEach(svc => {
+                    const label = document.createElement('label');
+                    label.className = 'skill-check-label';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.name = 'stylistServiceIds';
+                    cb.value = svc.id;
+                    cb.checked = selectedSet.has(svc.id);
+                    const text = document.createElement('span');
+                    text.textContent = svc.is_active ? svc.name : `${svc.name} (inactivo)`;
+                    label.append(cb, text);
+                    grid.appendChild(label);
+                });
+
+                group.append(title, grid);
+                container.appendChild(group);
+            });
+        }
+
+        function toggleSkillsMode() {
+            const isSpecific = document.getElementById('skillsModeSpecific').checked;
+            document.getElementById('stylistSkillsChecklist').hidden = !isSpecific;
+        }
+
+        async function openStylistForm(stylist = null) {
+            if (servicesCache.length === 0) {
+                await loadServices();
+            }
+            const card = document.getElementById('stylistFormCard');
+            const title = document.getElementById('stylistFormTitle');
+            const editId = document.getElementById('stylistEditId');
+            const nameInput = document.getElementById('stylistName');
+            const phoneInput = document.getElementById('stylistPhone');
+            const specInput = document.getElementById('stylistSpecialty');
+            const deleteBtn = document.getElementById('stylistDeleteBtn');
+            const msg = document.getElementById('stylistFormMsg');
+
+            msg.textContent = '';
+
+            if (stylist) {
+                const skills = Array.isArray(stylist.service_ids) ? stylist.service_ids : [];
+                title.textContent = 'Editar estilista';
+                editId.value = stylist.id;
+                nameInput.value = stylist.name;
+                phoneInput.value = stylist.phone_number || '';
+                specInput.value = stylist.specialty || '';
+                renderStylistSkillsChecklist(skills);
+                document.getElementById('skillsModeAll').checked = skills.length === 0;
+                document.getElementById('skillsModeSpecific').checked = skills.length > 0;
+                deleteBtn.hidden = false;
+            } else {
+                title.textContent = 'Nueva estilista';
+                editId.value = '';
+                nameInput.value = '';
+                phoneInput.value = '';
+                specInput.value = '';
+                renderStylistSkillsChecklist([]);
+                document.getElementById('skillsModeAll').checked = true;
+                document.getElementById('skillsModeSpecific').checked = false;
+                deleteBtn.hidden = true;
+            }
+
+            toggleSkillsMode();
+            card.hidden = false;
+            nameInput.focus();
+        }
+
+        function closeStylistForm() {
+            const card = document.getElementById('stylistFormCard');
+            if (!card) return;
+            card.hidden = true;
+            document.getElementById('stylistEditId').value = '';
+            document.getElementById('stylistFormMsg').textContent = '';
+            document.getElementById('stylistDeleteBtn').hidden = true;
+        }
+
+        async function saveStylist(event) {
+            event.preventDefault();
+            if (!currentSalonId || !currentToken) return;
+
+            const editId = document.getElementById('stylistEditId').value;
+            const name = document.getElementById('stylistName').value.trim();
+            const phone_number = document.getElementById('stylistPhone').value.trim() || null;
+            const specialty = document.getElementById('stylistSpecialty').value.trim() || null;
+            const isSpecific = document.getElementById('skillsModeSpecific').checked;
+            const msg = document.getElementById('stylistFormMsg');
+            const saveBtn = document.getElementById('stylistSaveBtn');
+
+            let service_ids = [];
+            if (isSpecific) {
+                service_ids = Array.from(
+                    document.querySelectorAll('input[name="stylistServiceIds"]:checked')
+                ).map(el => el.value);
+                if (service_ids.length === 0) {
+                    msg.textContent = 'Selecciona al menos un servicio o elige "Todos los servicios".';
+                    return;
+                }
+            }
+
+            if (!name) {
+                msg.textContent = 'El nombre es obligatorio.';
+                return;
+            }
+
+            saveBtn.disabled = true;
+            msg.textContent = 'Guardando...';
+
+            const url = editId
+                ? `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/stylists/${encodeURIComponent(editId)}`
+                : `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/stylists`;
+            const method = editId ? 'PATCH' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`,
+                    },
+                    body: JSON.stringify({ name, phone_number, specialty, service_ids }),
+                });
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    msg.textContent = data.detail || 'No se pudo guardar la estilista.';
+                    return;
+                }
+                closeStylistForm();
+                await loadStylists();
+            } catch (e) {
+                msg.textContent = 'Error de red al guardar.';
+            } finally {
+                saveBtn.disabled = false;
+            }
+        }
+
+        async function toggleStylistActive(stylist) {
+            if (!currentSalonId || !currentToken || !stylist) return;
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/stylists/${encodeURIComponent(stylist.id)}`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ is_active: !stylist.is_active }),
+                    }
+                );
+                if (res.status === 401) return logout();
+                if (res.ok) {
+                    await loadStylists();
+                }
+            } catch (e) {
+                console.error('Error toggling stylist state:', e);
+            }
+        }
+
+        async function deleteStylist() {
+            const editId = document.getElementById('stylistEditId').value;
+            if (!currentSalonId || !currentToken || !editId) return;
+            const st = stylistsCache.find(s => s.id === editId);
+            const label = st ? st.name : 'esta estilista';
+            if (!window.confirm(`¿Eliminar a "${label}" permanentemente?`)) return;
+
+            const msg = document.getElementById('stylistFormMsg');
+            const deleteBtn = document.getElementById('stylistDeleteBtn');
+            deleteBtn.disabled = true;
+            msg.textContent = 'Eliminando...';
+
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/stylists/${encodeURIComponent(editId)}`,
+                    {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${currentToken}` },
+                    }
+                );
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    msg.textContent = data.detail || 'No se pudo eliminar la estilista.';
+                    return;
+                }
+                closeStylistForm();
+                await loadStylists();
+            } catch (e) {
+                msg.textContent = 'Error de red al eliminar.';
+            } finally {
+                deleteBtn.disabled = false;
+            }
+        }
+
+        // ─── Servicios CRUD ────────────────────────────────────────────────────
+
+        function refreshServiceCategories() {
+            const list = document.getElementById('serviceCategoriesList');
+            if (!list) return;
+            const seen = new Set();
+            const cats = [];
+            servicesCache.forEach(s => {
+                if (s.category && !seen.has(s.category.toLowerCase())) {
+                    seen.add(s.category.toLowerCase());
+                    cats.push(s.category);
+                }
+            });
+            DEFAULT_SERVICE_CATEGORIES.forEach(c => {
+                if (!seen.has(c.toLowerCase())) {
+                    seen.add(c.toLowerCase());
+                    cats.push(c);
+                }
+            });
+            list.innerHTML = '';
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                list.appendChild(opt);
+            });
+        }
+
+        async function loadServices() {
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
+            if (!reqSalonId || !currentToken) return;
+            const loading = document.getElementById('servicesLoading');
+            const table = document.getElementById('servicesTable');
+            const emptyState = document.getElementById('servicesEmptyState');
+
+            if (servicesCache.length === 0) {
+                loading.style.display = 'block';
+                table.style.display = 'none';
+                emptyState.style.display = 'none';
+            }
+
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(reqSalonId)}/services`,
+                    { headers: { 'Authorization': `Bearer ${currentToken}` } }
+                );
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                if (res.status === 401) return logout();
+                if (!res.ok) return;
+                const data = await res.json();
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                servicesCache = Array.isArray(data.services) ? data.services : [];
+                renderServices();
+            } catch (error) {
+                console.error('Error loading services:', error);
+            } finally {
+                if (reqSalonId === currentSalonId && reqSeq === salonRequestSeq) {
+                    loading.style.display = 'none';
+                }
+            }
+        }
+
+        function renderServices() {
+            const tbody = document.getElementById('servicesBody');
+            const table = document.getElementById('servicesTable');
+            const emptyState = document.getElementById('servicesEmptyState');
+            const summary = document.getElementById('servicesSummary');
+
+            const activeCount = servicesCache.filter(s => s.is_active).length;
+            summary.textContent = activeCount === 1 ? '1 activo' : `${activeCount} activos`;
+            refreshServiceCategories();
+
+            tbody.innerHTML = '';
+            if (servicesCache.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            servicesCache.forEach(svc => {
+                const tr = document.createElement('tr');
+                if (!svc.is_active) tr.className = 'is-inactive';
+
+                const thName = document.createElement('th');
+                thName.scope = 'row';
+                thName.className = 'service-name-cell';
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'service-name-text';
+                nameSpan.textContent = svc.name;
+                thName.appendChild(nameSpan);
+                if (!svc.is_active) {
+                    const tag = document.createElement('span');
+                    tag.className = 'service-inactive-tag';
+                    tag.textContent = 'Inactivo';
+                    thName.appendChild(tag);
+                }
+
+                const tdCat = document.createElement('td');
+                tdCat.className = 'stylist-cell';
+                tdCat.textContent = svc.category || 'Otros';
+
+                const tdDur = document.createElement('td');
+                tdDur.className = 'num-col stylist-cell';
+                tdDur.textContent = `${svc.duration_minutes} min`;
+
+                const tdPrice = document.createElement('td');
+                tdPrice.className = 'num-col';
+                tdPrice.textContent = `$${Number(svc.price || 0).toFixed(2)}`;
+
+                const tdActions = document.createElement('td');
+                const actionsWrap = document.createElement('div');
+                actionsWrap.className = 'service-row-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'ghost-btn';
+                editBtn.textContent = 'Editar';
+                editBtn.addEventListener('click', () => openServiceForm(svc));
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = svc.is_active ? 'ghost-btn' : 'ghost-btn bordered';
+                toggleBtn.textContent = svc.is_active ? 'Desactivar' : 'Activar';
+                toggleBtn.addEventListener('click', () => toggleServiceActive(svc));
+
+                actionsWrap.append(editBtn, toggleBtn);
+                tdActions.appendChild(actionsWrap);
+
+                tr.append(thName, tdCat, tdDur, tdPrice, tdActions);
+                tbody.appendChild(tr);
+            });
+
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+        }
+
+        function openServiceForm(service = null) {
+            const card = document.getElementById('serviceFormCard');
+            const title = document.getElementById('serviceFormTitle');
+            const editId = document.getElementById('serviceEditId');
+            const nameInput = document.getElementById('serviceName');
+            const catInput = document.getElementById('serviceCategory');
+            const priceInput = document.getElementById('servicePrice');
+            const durInput = document.getElementById('serviceDuration');
+            const deleteBtn = document.getElementById('serviceDeleteBtn');
+            const msg = document.getElementById('serviceFormMsg');
+
+            msg.textContent = '';
+            refreshServiceCategories();
+
+            if (service) {
+                title.textContent = 'Editar servicio';
+                editId.value = service.id;
+                nameInput.value = service.name;
+                catInput.value = service.category || '';
+                priceInput.value = Number(service.price || 0).toFixed(2);
+                durInput.value = service.duration_minutes || 30;
+                deleteBtn.hidden = false;
+            } else {
+                title.textContent = 'Nuevo servicio';
+                editId.value = '';
+                nameInput.value = '';
+                catInput.value = '';
+                priceInput.value = '';
+                durInput.value = '30';
+                deleteBtn.hidden = true;
+            }
+
+            card.hidden = false;
+            nameInput.focus();
+        }
+
+        function closeServiceForm() {
+            const card = document.getElementById('serviceFormCard');
+            if (!card) return;
+            card.hidden = true;
+            document.getElementById('serviceEditId').value = '';
+            document.getElementById('serviceFormMsg').textContent = '';
+            document.getElementById('serviceDeleteBtn').hidden = true;
+        }
+
+        async function saveService(event) {
+            event.preventDefault();
+            if (!currentSalonId || !currentToken) return;
+
+            const editId = document.getElementById('serviceEditId').value;
+            const name = document.getElementById('serviceName').value.trim();
+            const category = document.getElementById('serviceCategory').value.trim() || null;
+            const price = Number(document.getElementById('servicePrice').value);
+            const duration_minutes = Number.parseInt(document.getElementById('serviceDuration').value, 10);
+            const msg = document.getElementById('serviceFormMsg');
+            const saveBtn = document.getElementById('serviceSaveBtn');
+
+            if (!name) {
+                msg.textContent = 'El nombre es obligatorio.';
+                return;
+            }
+            if (!Number.isFinite(price) || price < 0) {
+                msg.textContent = 'Ingresa un precio válido (0 o mayor).';
+                return;
+            }
+            if (!Number.isFinite(duration_minutes) || duration_minutes < 5 || duration_minutes > 600) {
+                msg.textContent = 'La duración debe estar entre 5 y 600 minutos.';
+                return;
+            }
+
+            saveBtn.disabled = true;
+            msg.textContent = 'Guardando...';
+
+            const url = editId
+                ? `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/services/${encodeURIComponent(editId)}`
+                : `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/services`;
+            const method = editId ? 'PATCH' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`,
+                    },
+                    body: JSON.stringify({ name, category, price, duration_minutes }),
+                });
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    msg.textContent = data.detail || 'No se pudo guardar el servicio.';
+                    return;
+                }
+                closeServiceForm();
+                await loadServices();
+            } catch (e) {
+                msg.textContent = 'Error de red al guardar.';
+            } finally {
+                saveBtn.disabled = false;
+            }
+        }
+
+        async function toggleServiceActive(service) {
+            if (!currentSalonId || !currentToken || !service) return;
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/services/${encodeURIComponent(service.id)}`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ is_active: !service.is_active }),
+                    }
+                );
+                if (res.status === 401) return logout();
+                if (res.ok) {
+                    await loadServices();
+                }
+            } catch (e) {
+                console.error('Error toggling service state:', e);
+            }
+        }
+
+        async function deleteService() {
+            const editId = document.getElementById('serviceEditId').value;
+            if (!currentSalonId || !currentToken || !editId) return;
+            const svc = servicesCache.find(s => s.id === editId);
+            const label = svc ? svc.name : 'este servicio';
+            if (!window.confirm(`¿Eliminar "${label}" permanentemente?`)) return;
+
+            const msg = document.getElementById('serviceFormMsg');
+            const deleteBtn = document.getElementById('serviceDeleteBtn');
+            deleteBtn.disabled = true;
+            msg.textContent = 'Eliminando...';
+
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/services/${encodeURIComponent(editId)}`,
+                    {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${currentToken}` },
+                    }
+                );
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    msg.textContent = data.detail || 'No se pudo eliminar el servicio.';
+                    return;
+                }
+                closeServiceForm();
+                await loadServices();
+            } catch (e) {
+                msg.textContent = 'Error de red al eliminar.';
+            } finally {
+                deleteBtn.disabled = false;
+            }
+        }
+
+        // ─── Desplazar y mover citas desde el panel ─────────────────────────────
+
+        function refreshAppointmentStylistSelects() {
+            const active = stylistsCache.filter(s => s.is_active);
+            const shiftSel = document.getElementById('shiftStylist');
+            const moveSel = document.getElementById('moveStylist');
+
+            if (shiftSel) {
+                const prev = shiftSel.value;
+                shiftSel.innerHTML = '<option value="">Todas</option>';
+                active.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    opt.textContent = s.name;
+                    shiftSel.appendChild(opt);
+                });
+                if (active.some(s => s.id === prev)) shiftSel.value = prev;
+            }
+
+            if (moveSel) {
+                const prev = moveSel.value;
+                moveSel.innerHTML = '<option value="">Automático (disponible)</option>';
+                active.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    opt.textContent = s.name;
+                    moveSel.appendChild(opt);
+                });
+                if (active.some(s => s.id === prev)) moveSel.value = prev;
+            }
+        }
+
+        function formatLocalHHMM(isoStr) {
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return '09:00';
+            return formatTimeInSalonTZ(d);
+        }
+
+        function formatLocalDateInput(isoStr) {
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return document.getElementById('filterDate').value;
+            return formatDateInSalonTZ(d);
+        }
+
+        async function toggleShiftCard() {
+            const card = document.getElementById('shiftCard');
+            if (!card.hidden) {
+                closeShiftCard();
+                return;
+            }
+            closeMoveCard();
+            if (stylistsCache.length === 0) {
+                await loadStylists();
+            }
+            refreshAppointmentStylistSelects();
+            const fromInput = document.getElementById('shiftFromTime');
+            if (!fromInput.value) {
+                fromInput.value = formatTimeInSalonTZ(new Date());
+            }
+            setSectionMsg('shiftMsg', '');
+            card.hidden = false;
+            fromInput.focus();
+        }
+
+        function closeShiftCard() {
+            const card = document.getElementById('shiftCard');
+            if (!card) return;
+            card.hidden = true;
+            setSectionMsg('shiftMsg', '');
+        }
+
+        async function submitShiftAppointments(event) {
+            event.preventDefault();
+            if (!currentSalonId || !currentToken) return;
+            const date = document.getElementById('filterDate').value;
+            const from_time = document.getElementById('shiftFromTime').value;
+            const offset_minutes = Number.parseInt(document.getElementById('shiftOffset').value, 10);
+            const stylist_id = document.getElementById('shiftStylist').value || null;
+            const reason = document.getElementById('shiftReason').value.trim() || null;
+            const notify_clients = document.getElementById('shiftNotify').checked;
+            const btn = document.getElementById('shiftSubmitBtn');
+
+            btn.disabled = true;
+            setSectionMsg('shiftMsg', 'Desplazando citas...');
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/appointments/shift`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ date, from_time, offset_minutes, stylist_id, notify_clients, reason }),
+                    }
+                );
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setSectionMsg('shiftMsg', data.detail || 'No se pudieron desplazar las citas.', 'err');
+                    return;
+                }
+                if (data.shifted_count === 0) {
+                    setSectionMsg('shiftMsg', 'No hay citas programadas desde esa hora para desplazar.');
+                    return;
+                }
+                connectSSE();
+                let summary = data.shifted_count === 1
+                    ? '1 cita desplazada'
+                    : `${data.shifted_count} citas desplazadas`;
+                if (notify_clients) {
+                    summary += data.notified_count === 1
+                        ? ' · 1 clienta avisada por WhatsApp'
+                        : ` · ${data.notified_count} clientas avisadas por WhatsApp`;
+                }
+                if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+                    setSectionMsg('shiftMsg', `${summary}. Aviso: ${data.warnings.join(' ')}`, 'warn');
+                } else {
+                    setSectionMsg('shiftMsg', `${summary}.`);
+                }
+            } catch (e) {
+                setSectionMsg('shiftMsg', 'Error de red al desplazar citas.', 'err');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function openMoveCard(apt) {
+            if (!apt) return;
+            closeShiftCard();
+            if (stylistsCache.length === 0) {
+                await loadStylists();
+            }
+            refreshAppointmentStylistSelects();
+
+            document.getElementById('moveApptId').value = apt.id;
+            document.getElementById('moveApptTitle').textContent = `Mover cita · ${apt.client_name || 'Cliente'}`;
+            document.getElementById('moveDate').value = formatLocalDateInput(apt.start_time);
+            document.getElementById('moveTime').value = formatLocalHHMM(apt.start_time);
+            document.getElementById('moveStylist').value = apt.stylist_id || '';
+            document.getElementById('moveNotify').checked = true;
+            setSectionMsg('moveMsg', '');
+
+            const card = document.getElementById('moveApptCard');
+            card.hidden = false;
+            document.getElementById('moveTime').focus();
+        }
+
+        function closeMoveCard() {
+            const card = document.getElementById('moveApptCard');
+            if (!card) return;
+            card.hidden = true;
+            document.getElementById('moveApptId').value = '';
+            setSectionMsg('moveMsg', '');
+        }
+
+        async function submitMoveAppointment(event) {
+            event.preventDefault();
+            if (!currentSalonId || !currentToken) return;
+            const aptId = document.getElementById('moveApptId').value;
+            if (!aptId) return;
+
+            const date = document.getElementById('moveDate').value;
+            const time = document.getElementById('moveTime').value;
+            const stylist_id = document.getElementById('moveStylist').value || null;
+            const notify_client = document.getElementById('moveNotify').checked;
+            const btn = document.getElementById('moveSubmitBtn');
+
+            btn.disabled = true;
+            setSectionMsg('moveMsg', 'Guardando cambio...');
+            try {
+                const res = await fetch(
+                    `${API_BASE}/api/salons/${encodeURIComponent(currentSalonId)}/appointments/${encodeURIComponent(aptId)}/reschedule`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentToken}`,
+                        },
+                        body: JSON.stringify({ date, time, stylist_id, notify_client }),
+                    }
+                );
+                if (res.status === 401) return logout();
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setSectionMsg('moveMsg', data.detail || 'No se pudo mover la cita.', 'err');
+                    return;
+                }
+                if (notify_client && data.client_notified === false) {
+                    setSectionMsg('moveMsg', 'Cita movida, pero no se pudo enviar el aviso por WhatsApp a la clienta.', 'warn');
+                    connectSSE();
+                    return;
+                }
+                closeMoveCard();
+                connectSSE();
+            } catch (e) {
+                setSectionMsg('moveMsg', 'Error de red al mover la cita.', 'err');
+            } finally {
+                btn.disabled = false;
             }
         }
 
         function renderAppointments() {
             const statusFilter = document.getElementById('filterStatus').value;
             const filtered = statusFilter
-                ? lastAppointments.filter(apt => apt.status === statusFilter)
+                ? lastAppointments.filter(apt => String(apt.status || '').toLowerCase() === statusFilter)
                 : lastAppointments;
 
             const tbody = document.getElementById('appointmentsBody');
@@ -2392,16 +4807,15 @@
 
             const statusLabels = {
                 scheduled: 'Programada',
-                confirmed: 'Confirmada',
                 cancelled: 'Cancelada',
                 rescheduled: 'Reagendada',
-                completed: 'Completada',
-                no_show: 'No-show'
+                completed: 'Completada'
             };
 
             filtered.forEach(apt => {
+                const statusKey = String(apt.status || '').toLowerCase();
                 const row = document.createElement('tr');
-                if (apt.status === 'cancelled') row.className = 'is-cancelled';
+                if (statusKey === 'cancelled') row.className = 'is-cancelled';
 
                 const thTime = document.createElement('th');
                 thTime.scope = 'row';
@@ -2410,6 +4824,7 @@
                 const timeMain = document.createElement('span');
                 timeMain.className = 'time-main';
                 timeMain.textContent = new Date(apt.start_time).toLocaleTimeString('es-ES', {
+                    timeZone: safeSalonTimeZone(),
                     hour: '2-digit',
                     minute: '2-digit'
                 });
@@ -2436,15 +4851,26 @@
                 const tdStatus = document.createElement('td');
                 tdStatus.className = 'status-cell';
                 const statusEl = document.createElement('span');
-                const safeStatus = Object.prototype.hasOwnProperty.call(statusLabels, apt.status) ? apt.status : 'scheduled';
+                const safeStatus = Object.prototype.hasOwnProperty.call(statusLabels, statusKey) ? statusKey : 'scheduled';
                 statusEl.className = `status-indicator status-${safeStatus}`;
                 const dot = document.createElement('span');
                 dot.className = 'status-dot';
                 dot.setAttribute('aria-hidden', 'true');
-                statusEl.append(dot, document.createTextNode(statusLabels[apt.status] || apt.status));
+                statusEl.append(dot, document.createTextNode(statusLabels[statusKey] || apt.status));
                 tdStatus.appendChild(statusEl);
 
-                row.append(thTime, tdClient, tdService, tdStylist, tdStatus);
+                const tdAction = document.createElement('td');
+                tdAction.className = 'appt-action-cell';
+                if (statusKey === 'scheduled') {
+                    const moveBtn = document.createElement('button');
+                    moveBtn.type = 'button';
+                    moveBtn.className = 'ghost-btn';
+                    moveBtn.textContent = 'Mover';
+                    moveBtn.addEventListener('click', () => openMoveCard(apt));
+                    tdAction.appendChild(moveBtn);
+                }
+
+                row.append(thTime, tdClient, tdService, tdStylist, tdStatus, tdAction);
                 tbody.appendChild(row);
             });
 
@@ -2453,23 +4879,52 @@
         }
 
         function connectSSE(date = null) {
-            if (!currentSalonId) return;
+            if (!currentSalonId || !currentToken) return;
 
-            if (eventSource) eventSource.close();
+            if (sseReconnectTimer) {
+                clearTimeout(sseReconnectTimer);
+                sseReconnectTimer = null;
+            }
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
 
+            const reqSalonId = currentSalonId;
+            const reqSeq = salonRequestSeq;
             const targetDate = date || document.getElementById('filterDate').value;
             document.getElementById('appointmentsLoading').style.display = 'block';
             document.getElementById('appointmentsTable').style.display = 'none';
             document.getElementById('emptyState').style.display = 'none';
 
-            eventSource = new EventSource(
-                `${API_BASE}/api/salons/${currentSalonId}/appointments/stream?date=${targetDate}&token=${encodeURIComponent(currentToken)}`
+            const es = new EventSource(
+                `${API_BASE}/api/salons/${reqSalonId}/appointments/stream?date=${encodeURIComponent(targetDate)}&token=${encodeURIComponent(currentToken)}`
             );
+            eventSource = es;
 
-            eventSource.onmessage = function (event) {
+            es.onmessage = function (event) {
+                if (reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq || es !== eventSource) {
+                    es.close();
+                    return;
+                }
                 try {
                     const data = JSON.parse(event.data);
+                    if (data.auth_error) {
+                        es.close();
+                        return logout();
+                    }
+                    if (data.error) {
+                        document.getElementById('appointmentsLoading').style.display = 'none';
+                        const empty = document.getElementById('emptyState');
+                        empty.textContent = data.error;
+                        empty.style.display = 'block';
+                        return;
+                    }
+                    if (data.salon_timezone) {
+                        currentSalonTimezone = data.salon_timezone;
+                    }
                     if (Array.isArray(data.appointments)) {
+                        document.getElementById('emptyState').textContent = 'No hay citas para esta fecha.';
                         lastAppointments = data.appointments;
                         renderAppointments();
                     }
@@ -2478,12 +4933,15 @@
                 }
             };
 
-            eventSource.onerror = function (error) {
+            es.onerror = function (error) {
                 console.error('SSE connection error:', error);
-                eventSource.close();
+                es.close();
+                if (es !== eventSource || reqSalonId !== currentSalonId || reqSeq !== salonRequestSeq) return;
+                eventSource = null;
 
-                setTimeout(() => {
-                    if (currentSalonId && currentToken) {
+                sseReconnectTimer = setTimeout(() => {
+                    sseReconnectTimer = null;
+                    if (currentSalonId === reqSalonId && salonRequestSeq === reqSeq && currentToken) {
                         connectSSE();
                     }
                 }, 3000);

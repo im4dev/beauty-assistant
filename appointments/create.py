@@ -26,61 +26,57 @@ class AppointmentCreator:
         Returns:
             (success, message, appointment)
         """
-        # 1. Obtener el servicio para determinar duración
+        # 0. Bloqueo por salón para serializar reservas concurrentes
+        salon_res = await db.execute(
+            select(Salon).where(Salon.id == salon_id).with_for_update()
+        )
+        salon_obj = salon_res.scalars().first()
+        if not salon_obj:
+            return False, "Salón no encontrado.", None
+
+        # 1. Obtener el servicio activo para determinar duración
         service_res = await db.execute(
-            select(Service).where(Service.name == service_name, Service.salon_id == salon_id)
+            select(Service).where(
+                Service.name == service_name,
+                Service.salon_id == salon_obj.id,
+                Service.is_active == True,
+            )
         )
         service = service_res.scalars().first()
-        
+
         if not service:
-            return False, f"Servicio '{service_name}' no encontrado.", None
-        
+            return False, f"Servicio '{service_name}' no encontrado o inactivo.", None
+
+        if start_time.tzinfo is None:
+            start_time = start_time.replace(tzinfo=AvailabilityService._salon_tz(salon_obj))
+
         duration = service.duration_minutes
         end_time = start_time + timedelta(minutes=duration)
-        
-        # 2. Validar disponibilidad
-        is_available, msg = await AvailabilityService.check_availability(
-            db, salon_id, start_time, duration
+
+        # 1.1 Verificar que el cliente pertenezca al salón (evita enlaces cross-tenant)
+        client_obj = await db.get(Client, client_id)
+        if not client_obj or str(client_obj.salon_id) != str(salon_obj.id):
+            return False, "Cliente no encontrado en este salón.", None
+
+        # 2. Validar disponibilidad real y asignar estilista libre capacitada de forma atómica
+        is_available, msg, assigned_stylist_id = await AvailabilityService.find_available_stylist(
+            db,
+            salon_obj.id,
+            start_time,
+            duration,
+            preferred_stylist_id=stylist_id,
+            strict_stylist=bool(stylist_id),
+            service_id=service.id,
         )
-        
+
         if not is_available:
             return False, msg, None
-        
-        # 3. Asignar estilista (si no se especificó, buscar uno libre)
-        if not stylist_id:
-            # Buscar TODOS los estilistas activos del salón
-            stylists_res = await db.execute(
-                select(Stylist).where(
-                    Stylist.salon_id == salon_id,
-                    Stylist.is_active == True
-                )
-            )
-            stylists = stylists_res.scalars().all()
-            
-            if not stylists:
-                return False, "No hay estilistas activos en este salón.", None
-            
-            # Buscar cuál de ellos está libre en este horario
-            for s in stylists:
-                overlap_query = select(Appointment).where(
-                    Appointment.stylist_id == s.id,
-                    Appointment.status == AppointmentStatus.SCHEDULED,
-                    Appointment.start_time < end_time,
-                    Appointment.end_time > start_time
-                )
-                overlap_res = await db.execute(overlap_query)
-                if not overlap_res.scalars().first():
-                    stylist_id = s.id
-                    break
-            
-            if not stylist_id:
-                return False, "Lo sentimos, todos nuestros estilistas están ocupados en ese horario.", None
-        
-        # 4. Crear la cita
+
+        # 3. Crear la cita
         new_appointment = Appointment(
-            salon_id=salon_id,
+            salon_id=salon_obj.id,
             client_id=client_id,
-            stylist_id=stylist_id,
+            stylist_id=assigned_stylist_id,
             service_id=service.id,
             service_name=service_name,
             start_time=start_time,
@@ -88,17 +84,15 @@ class AppointmentCreator:
             status=AppointmentStatus.SCHEDULED,
             is_flexible=is_flexible
         )
-        
+
         db.add(new_appointment)
         await db.commit()
         await db.refresh(new_appointment)
 
-        # 5. Notificar al estilista (background task o directo)
+        # 4. Notificar al estilista (background task o directo)
         try:
             # Cargar datos necesarios para la notificación
-            stylist_obj = await db.get(Stylist, stylist_id)
-            client_obj = await db.get(Client, client_id)
-            salon_obj = await db.get(Salon, salon_id)
+            stylist_obj = await db.get(Stylist, assigned_stylist_id)
             notification_sender = NotificationSender(salon_obj)
             
             if stylist_obj and stylist_obj.phone_number:

@@ -74,7 +74,7 @@ class NotificationSender:
         if settings.WA_TEMPLATE_OFFER:
             return await self._send(
                 phone_number, message, settings.WA_TEMPLATE_OFFER,
-                [client_name or "", self.salon_name, f"{service_name}{stylist_text} el {date_time}"]
+                [client_name or "cliente", self.salon_name, f"{service_name}{stylist_text} el {date_time}"]
             )
         try:
             return await self.wa_client.send_reply_buttons(
@@ -95,8 +95,9 @@ class NotificationSender:
         new_time: str
     ) -> bool:
         """Ofrece adelantar una cita flexible a un horario liberado más temprano."""
+        safe_name = client_name or "cliente"
         message = (
-            f"¡Hola {client_name}! 👋 Se liberó un espacio más temprano hoy con {stylist_name or 'tu estilista'} "
+            f"¡Hola {safe_name}! 👋 Se liberó un espacio más temprano hoy con {stylist_name or 'tu estilista'} "
             f"a las {new_time}.\n\n"
             f"Actualmente tienes cita a las {current_time}. ¿Te gustaría adelantarla para las {new_time}?\n\n"
             f"Responde *sí* para moverla o ignora este mensaje si prefieres tu horario actual."
@@ -104,7 +105,7 @@ class NotificationSender:
         if settings.WA_TEMPLATE_OFFER:
             return await self._send(
                 phone_number, message, settings.WA_TEMPLATE_OFFER,
-                [client_name or "", self.salon_name, f"adelantar tu cita de hoy de las {current_time} a las {new_time}"]
+                [safe_name, self.salon_name, f"adelantar tu cita de hoy de las {current_time} a las {new_time}"]
             )
         try:
             return await self.wa_client.send_reply_buttons(
@@ -133,7 +134,7 @@ class NotificationSender:
         """
         return await self._send(
             phone_number, message, settings.WA_TEMPLATE_REMINDER,
-            [client_name or "", service_name or "tu servicio", self.salon_name, when_text]
+            [client_name or "cliente", service_name or "tu servicio", self.salon_name, when_text]
         )
 
     @staticmethod
@@ -199,6 +200,55 @@ class NotificationSender:
         """
         message = self.appointment_cancelled_text(date_time)
         return await self.send_to_client(phone_number, message)
+
+    @staticmethod
+    def appointment_moved_text(
+        client_name: str,
+        service_name: str,
+        old_date_time: str,
+        new_date_time: str,
+        reason: str | None = None,
+    ) -> str:
+        name = (client_name or "").strip()
+        greeting = f"Hola {name}, " if name else "Hola, "
+        reason_line = f"\nMotivo: {reason.strip()}" if reason and reason.strip() else ""
+        return (
+            f"{greeting}te avisamos que tu cita de *{service_name}* fue movida "
+            f"de *{old_date_time}* a *{new_date_time}*.{reason_line}\n\n"
+            f"Si necesitas otro horario, responde a este mensaje y te ayudamos a ajustarlo."
+        )
+
+    async def notify_client_appointment_moved(
+        self,
+        phone_number: str,
+        client_name: str,
+        service_name: str,
+        old_date_time: str,
+        new_date_time: str,
+        reason: str | None = None,
+        within_24h: bool = False,
+    ) -> bool:
+        message = self.appointment_moved_text(
+            client_name=client_name,
+            service_name=service_name,
+            old_date_time=old_date_time,
+            new_date_time=new_date_time,
+            reason=reason,
+        )
+        params = [
+            client_name or "cliente",
+            service_name,
+            self.salon_name,
+            old_date_time,
+            new_date_time,
+        ]
+        if within_24h:
+            if await self.send_to_client(phone_number, message):
+                return True
+            if settings.WA_TEMPLATE_RESCHEDULE:
+                return await self._send(phone_number, message, settings.WA_TEMPLATE_RESCHEDULE, params)
+            return False
+        return await self._send(phone_number, message, settings.WA_TEMPLATE_RESCHEDULE, params)
 
     async def notify_salon(
         self,

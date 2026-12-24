@@ -1,7 +1,7 @@
 import json
 import re
 import unicodedata
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.models import SessionState
@@ -28,11 +28,11 @@ def is_human_mode_active(session: SessionState, now: datetime | None = None) -> 
     if ref is None:
         return True
     current = now or datetime.utcnow()
-    # Evitar TypeError si alguno trae tzinfo
+    # Convertir a UTC naive antes de comparar para evitar desfases con zonas distintas
     if ref.tzinfo is not None:
-        ref = ref.replace(tzinfo=None)
+        ref = ref.astimezone(timezone.utc).replace(tzinfo=None)
     if current.tzinfo is not None:
-        current = current.replace(tzinfo=None)
+        current = current.astimezone(timezone.utc).replace(tzinfo=None)
     return (current - ref) < timedelta(hours=HUMAN_MODE_TIMEOUT_HOURS)
 
 
@@ -75,7 +75,7 @@ class SessionManager:
     async def update_step(self, session_state: SessionState, step: str, context: dict = None):
         session_state.current_step = step
         if context is not None:
-            old_context = json.loads(session_state.context_data)
+            old_context = json.loads(session_state.context_data) if session_state.context_data else {}
             old_context.update(context)
             session_state.context_data = json.dumps(old_context)
 
