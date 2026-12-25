@@ -13,7 +13,7 @@ class WhatsAppClient:
             "Authorization": f"Bearer {self.token}",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=15.0) as client:
             try:
                 response = await client.post(self.base_url, json=payload, headers=headers)
                 response.raise_for_status()
@@ -41,7 +41,7 @@ class WhatsAppClient:
             "recipient_type": "individual",
             "to": to_phone,
             "type": "text",
-            "text": {"preview_url": False, "body": message},
+            "text": {"preview_url": False, "body": message[:4096]},
         })
 
     async def send_reply_buttons(

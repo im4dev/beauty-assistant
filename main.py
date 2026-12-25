@@ -1,14 +1,17 @@
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
-from fastapi.middleware.cors import CORSMiddleware
-from routes import router as api_router
-from webhooks.whatsapp import router as whatsapp_router
-from db.connection import init_db, AsyncSessionLocal
-from fastapi.responses import FileResponse
-from notifications.scheduler import ReminderScheduler
-import logging
 import asyncio
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from api import router as api_router
+from core.config import settings
+from db.connection import AsyncSessionLocal, init_db
+from notifications.scheduler import ReminderScheduler
+from webhooks.whatsapp import router as whatsapp_router
 
 # Configuración básica de logging para ver logs en consola
 logging.basicConfig(
@@ -20,6 +23,11 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Inicializar DB al arrancar
+    if not settings.APP_SECRET:
+        logging.getLogger(__name__).warning(
+            "APP_SECRET está vacío: en producción los webhooks de Meta serán rechazados; "
+            "en development la verificación HMAC queda omitida."
+        )
     await init_db()
     
     # Iniciar scheduler de recordatorios como tarea de fondo
@@ -44,10 +52,9 @@ app = FastAPI(
 )
 
 # CORS para el dashboard
-from core.config import settings as _settings
 _allowed_origins = (
-    [_settings.PUBLIC_URL.rstrip("/")]
-    if _settings.PUBLIC_URL
+    [settings.PUBLIC_URL.rstrip("/")]
+    if settings.PUBLIC_URL
     else ["http://localhost:8000", "http://127.0.0.1:8000", "http://127.0.0.1:8088"]
 )
 app.add_middleware(

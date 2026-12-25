@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from db.models import Appointment, AppointmentStatus, Client, Stylist, Service, Salon
-from services.availability import AvailabilityService
+from services.availability import AvailabilityService, resolve_service
 from notifications.sender import NotificationSender
 import zoneinfo
 
@@ -34,29 +34,35 @@ class AppointmentCreator:
         if not salon_obj:
             return False, "Salón no encontrado.", None
 
-        # 1. Obtener el servicio activo para determinar duración
-        service_res = await db.execute(
-            select(Service).where(
-                Service.name == service_name,
-                Service.salon_id == salon_obj.id,
-                Service.is_active == True,
-            )
-        )
-        service = service_res.scalars().first()
-
+        # 1. Obtener el servicio activo (tolerando mayúsculas, tildes y typos menores)
+        service = await resolve_service(db, salon_obj.id, service_name)
         if not service:
             return False, f"Servicio '{service_name}' no encontrado o inactivo.", None
 
+        canonical_service_name = service.name
         if start_time.tzinfo is None:
             start_time = start_time.replace(tzinfo=AvailabilityService._salon_tz(salon_obj))
 
-        duration = service.duration_minutes
+        duration = service.duration_minutes or 30
         end_time = start_time + timedelta(minutes=duration)
 
         # 1.1 Verificar que el cliente pertenezca al salón (evita enlaces cross-tenant)
         client_obj = await db.get(Client, client_id)
         if not client_obj or str(client_obj.salon_id) != str(salon_obj.id):
             return False, "Cliente no encontrado en este salón.", None
+
+        # 1.2 Evitar doble reserva del mismo cliente en horario solapado (p. ej. doble toque en confirmar)
+        overlap_res = await db.execute(
+            select(Appointment.id).where(
+                Appointment.salon_id == salon_obj.id,
+                Appointment.client_id == client_id,
+                Appointment.status == AppointmentStatus.SCHEDULED,
+                Appointment.start_time < end_time,
+                Appointment.end_time > start_time,
+            ).limit(1)
+        )
+        if overlap_res.scalar_one_or_none():
+            return False, "Ya tienes una cita agendada en ese horario.", None
 
         # 2. Validar disponibilidad real y asignar estilista libre capacitada de forma atómica
         is_available, msg, assigned_stylist_id = await AvailabilityService.find_available_stylist(
@@ -78,7 +84,7 @@ class AppointmentCreator:
             client_id=client_id,
             stylist_id=assigned_stylist_id,
             service_id=service.id,
-            service_name=service_name,
+            service_name=canonical_service_name,
             start_time=start_time,
             end_time=end_time,
             status=AppointmentStatus.SCHEDULED,
@@ -104,7 +110,7 @@ class AppointmentCreator:
                 await notification_sender.notify_stylist_new_appointment(
                     phone_number=stylist_obj.phone_number,
                     client_name=client_obj.name or "Cliente",
-                    service_name=service_name,
+                    service_name=canonical_service_name,
                     date_time=formatted_time
                 )
             else:

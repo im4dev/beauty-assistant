@@ -22,6 +22,7 @@ trap 'rm -f "$TARBALL"' EXIT
 echo "📦 Empaquetando código (archivos versionados y nuevos, sin .env ni demos)..."
 git ls-files -co --exclude-standard -z \
   | grep -zv -e '^docs/demo/' -e '^\.env' \
+  | while IFS= read -r -d '' f; do if [ -e "$f" ]; then printf '%s\0' "$f"; fi; done \
   | tar --null -T - -czf "$TARBALL"
 scp -i "$KEY" -q "$TARBALL" "$HOST:/tmp/beauty-src-$STAMP.tgz"
 

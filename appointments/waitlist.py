@@ -3,12 +3,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from db.models import (
     Waitlist, WaitlistRequestType, WaitlistStatus,
-    Appointment, AppointmentStatus, Client, Stylist, Service, Salon, SessionState
+    Appointment, AppointmentStatus, ChatMessage, Client, Stylist, Service, Salon, SessionState
 )
 from appointments.create import AppointmentCreator
 from core.session import SessionManager, is_human_mode_active
 from notifications.sender import NotificationSender
-from services.availability import AvailabilityService
+from services.availability import AvailabilityService, resolve_service
 import json
 import zoneinfo
 
@@ -20,7 +20,11 @@ class WaitlistManager:
         self.db = db
 
     @staticmethod
-    def _build_waitlist_context(existing_raw: str | None, extra: dict) -> str:
+    def _build_waitlist_context(
+        existing_raw: str | None,
+        extra: dict,
+        offer_message: str | None = None,
+    ) -> str:
         try:
             ctx = json.loads(existing_raw) if existing_raw else {}
         except (TypeError, ValueError):
@@ -28,8 +32,12 @@ class WaitlistManager:
         if not isinstance(ctx, dict):
             ctx = {}
         last_messages = ctx.get("last_messages") if isinstance(ctx.get("last_messages"), list) else []
+        if offer_message:
+            last_messages = last_messages + [{"role": "assistant", "content": offer_message}]
+        expires_at = (datetime.utcnow() + timedelta(hours=2)).isoformat()
         return json.dumps({
             "last_messages": last_messages[-10:],
+            "offer_expires_at": expires_at,
             **extra,
         })
 
@@ -158,6 +166,11 @@ class WaitlistManager:
                 new_time=local_time.strftime("%H:%M")
             )
             if success:
+                offer_summary = (
+                    f"Te ofrecimos adelantar tu cita de {appt.service_name} de las {current_time} "
+                    f"a las {local_time.strftime('%H:%M')} con {stylist_name}. "
+                    f"Responde sí para cambiarla o no para mantener tu horario."
+                )
                 session.current_step = "CONFIRMING_WAITLIST"
                 session.context_data = self._build_waitlist_context(
                     session.context_data,
@@ -168,7 +181,14 @@ class WaitlistManager:
                         "move_up_appointment_id": str(appt.id),
                         "is_move_up": True,
                     },
+                    offer_message=offer_summary,
                 )
+                self.db.add(ChatMessage(
+                    salon_id=salon_id,
+                    wa_id=client.wa_id,
+                    sender="bot",
+                    body=offer_summary,
+                ))
                 await self.db.commit()
                 return client
 
@@ -202,15 +222,9 @@ class WaitlistManager:
                 offer_service_id = svc.id
                 offer_duration = svc.duration_minutes or 30
             elif service_name:
-                svc_res = await self.db.execute(
-                    select(Service).where(
-                        Service.salon_id == salon_id,
-                        Service.name == service_name,
-                        Service.is_active == True,
-                    )
-                )
-                svc = svc_res.scalars().first()
+                svc = await resolve_service(self.db, salon_id, service_name)
                 if svc:
+                    offer_service_name = svc.name
                     offer_service_id = svc.id
                     offer_duration = svc.duration_minutes or offer_duration
 
@@ -250,6 +264,10 @@ class WaitlistManager:
             if not sent:
                 continue
 
+            offer_summary = (
+                f"Se liberó un turno para {offer_service_name} el {formatted_time} con {stylist_name}. "
+                f"Responde sí para tomarlo o no para dejarlo pasar."
+            )
             entry.status = WaitlistStatus.OFFERED
             entry.is_notified = True
             entry.updated_at = datetime.utcnow()
@@ -262,7 +280,14 @@ class WaitlistManager:
                     "stylist_id": str(stylist_id) if stylist_id else None,
                     "waitlist_id": str(entry.id),
                 },
+                offer_message=offer_summary,
             )
+            self.db.add(ChatMessage(
+                salon_id=salon_id,
+                wa_id=client.wa_id,
+                sender="bot",
+                body=offer_summary,
+            ))
             await self.db.commit()
             return client
 

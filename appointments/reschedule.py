@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from db.models import Appointment, AppointmentStatus, Service, Salon, Stylist, Client
-from services.availability import AvailabilityService
+from services.availability import AvailabilityService, resolve_service
 from notifications.sender import NotificationSender
 from appointments.waitlist import WaitlistManager
 import zoneinfo
@@ -35,20 +35,16 @@ class AppointmentRescheduler:
         # 1. Determinar duración del servicio
         duration = max(1, int(round((appointment.end_time - appointment.start_time).total_seconds() / 60)))
         new_service_id = None
+        canonical_service_name = service_name
         changing_service = bool(service_name and service_name != appointment.service_name)
         if changing_service:
-            service_res = await db.execute(
-                select(Service).where(
-                    Service.name == service_name,
-                    Service.salon_id == appointment.salon_id,
-                    Service.is_active == True,
-                )
-            )
-            service = service_res.scalars().first()
+            service = await resolve_service(db, appointment.salon_id, service_name)
             if not service:
                 return False, f"Servicio '{service_name}' no encontrado o inactivo."
             duration = service.duration_minutes or duration
             new_service_id = service.id
+            canonical_service_name = service.name
+            changing_service = canonical_service_name != appointment.service_name
         elif appointment.service_id:
             service = await db.get(Service, appointment.service_id)
             if service:
@@ -92,7 +88,7 @@ class AppointmentRescheduler:
         appointment.reminder_stylist_30min_sent = False
 
         if changing_service:
-            appointment.service_name = service_name
+            appointment.service_name = canonical_service_name
             appointment.service_id = new_service_id
 
         if is_flexible is not None:
@@ -140,22 +136,22 @@ class AppointmentRescheduler:
         except Exception as e:
             print(f"❌ Error notificando al estilista en reprogramación: {e}")
 
-        # 4. Iniciar cascada para llenar el hueco que acabamos de liberar (old_time)
+        # 4. Iniciar cascada en sesión aislada para llenar el hueco que acabamos de liberar (old_time)
         try:
-            waitlist_manager = WaitlistManager(db)
+            from db.connection import AsyncSessionLocal
+
+            salon_id_val = appointment.salon_id
             freed_duration = max(1, int(round((old_end_time - old_time).total_seconds() / 60)))
-            await waitlist_manager.process_cascade(
-                salon_id=appointment.salon_id,
-                freed_start_time=old_time,
-                freed_duration=freed_duration,
-                service_name=old_service_name,
-                stylist_id=str(old_stylist_id)
-            )
+            async with AsyncSessionLocal() as cascade_db:
+                waitlist_manager = WaitlistManager(cascade_db)
+                await waitlist_manager.process_cascade(
+                    salon_id=salon_id_val,
+                    freed_start_time=old_time,
+                    freed_duration=freed_duration,
+                    service_name=old_service_name,
+                    stylist_id=str(old_stylist_id)
+                )
         except Exception as e:
             print(f"Error en cascada tras reprogramación: {e}")
-            try:
-                await db.rollback()
-            except Exception:
-                pass
 
         return True, f"Cita reprogramada de {old_local.strftime('%d/%m %H:%M')} a {new_local.strftime('%d/%m %H:%M')}."

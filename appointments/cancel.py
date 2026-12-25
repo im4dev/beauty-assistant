@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from db.connection import AsyncSessionLocal
 from db.models import Appointment, AppointmentStatus, Stylist, Client, Salon
 from appointments.waitlist import WaitlistManager
 from notifications.sender import NotificationSender
@@ -57,24 +58,21 @@ class AppointmentCanceller:
         except Exception as e:
             print(f"❌ Error notificando al estilista en cancelación: {e}")
 
-        # 2. Iniciar cascada de lista de espera (nunca debe romper una cancelación ya confirmada)
+        # 2. Iniciar cascada de lista de espera en sesión aislada (nunca debe expirar ni romper una cancelación ya confirmada)
         if trigger_waitlist:
             try:
-                waitlist_manager = WaitlistManager(db)
-                booked_client = await waitlist_manager.process_cascade(
-                    salon_id=salon_id,
-                    freed_start_time=freed_time,
-                    freed_duration=max(1, freed_duration),
-                    service_name=old_service_name,
-                    stylist_id=old_stylist_id
-                )
-                if booked_client:
-                    return True, "Cita cancelada. El horario fue ofrecido a un cliente en lista de espera."
+                async with AsyncSessionLocal() as cascade_db:
+                    waitlist_manager = WaitlistManager(cascade_db)
+                    booked_client = await waitlist_manager.process_cascade(
+                        salon_id=salon_id,
+                        freed_start_time=freed_time,
+                        freed_duration=max(1, freed_duration),
+                        service_name=old_service_name,
+                        stylist_id=old_stylist_id
+                    )
+                    if booked_client:
+                        return True, "Cita cancelada. El horario fue ofrecido a un cliente en lista de espera."
             except Exception as e:
                 print(f"❌ Error en cascada de lista de espera tras cancelación: {e}")
-                try:
-                    await db.rollback()
-                except Exception:
-                    pass
 
         return True, "Cita cancelada exitosamente."

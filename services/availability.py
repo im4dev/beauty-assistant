@@ -1,4 +1,7 @@
+import difflib
 import json
+import re
+import unicodedata
 import zoneinfo
 from datetime import datetime, time, timedelta, date
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +11,7 @@ from db.models import (
     AppointmentStatus,
     Salon,
     SalonScheduleOverride,
+    Service,
     Stylist,
     StylistService,
 )
@@ -19,6 +23,52 @@ DEFAULT_BUSINESS_HOURS = {str(d): [["09:00", "12:00"], ["13:30", "17:00"]] for d
 DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 
 SLOT_STEP_MINUTES = 30
+
+
+def _normalize_service_key(text: str) -> str:
+    nfd = "".join(
+        ch for ch in unicodedata.normalize("NFD", text.strip().lower())
+        if unicodedata.category(ch) != "Mn"
+    )
+    return re.sub(r"\s+", " ", nfd).strip()
+
+
+async def resolve_service(db: AsyncSession, salon_id, raw_name: str | None) -> Service | None:
+    """Resolve an active salon Service by exact, normalized (case/accent), or close typo match."""
+    if not isinstance(raw_name, str):
+        return None
+    cleaned = raw_name.strip()
+    if not cleaned:
+        return None
+
+    res = await db.execute(
+        select(Service).where(Service.salon_id == salon_id, Service.is_active == True)
+    )
+    services = res.scalars().all()
+    if not services:
+        return None
+
+    # 1. Exact match
+    for svc in services:
+        if svc.name == cleaned:
+            return svc
+
+    # 2. Case/accent/whitespace-normalized match
+    target_key = _normalize_service_key(cleaned)
+    by_key: dict[str, Service] = {}
+    for svc in services:
+        key = _normalize_service_key(svc.name)
+        by_key.setdefault(key, svc)
+    if target_key in by_key:
+        return by_key[target_key]
+
+    # 3. Close typo match (skip multi-service "X y Y" strings so combos never map to a single service)
+    if " y " in target_key:
+        return None
+    matches = difflib.get_close_matches(target_key, list(by_key.keys()), n=1, cutoff=0.74)
+    if matches:
+        return by_key[matches[0]]
+    return None
 
 
 def parse_ranges_list(raw_list: list | None) -> list[tuple[time, time]]:

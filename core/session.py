@@ -3,6 +3,7 @@ import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.models import SessionState
 
@@ -46,7 +47,9 @@ def is_return_to_bot_command(text: str) -> bool:
     )
     cleaned = re.sub(r"[^a-z0-9\s]", " ", normalized)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
-    return cleaned in _RETURN_TO_BOT_PHRASES
+    if not cleaned or len(cleaned) > 80:
+        return False
+    return any(phrase in cleaned for phrase in _RETURN_TO_BOT_PHRASES)
 
 
 class SessionManager:
@@ -68,7 +71,14 @@ class SessionManager:
                 human_mode=False,
             )
             self.db.add(session_state)
-            await self.db.flush()
+            try:
+                await self.db.flush()
+            except IntegrityError:
+                await self.db.rollback()
+                retry = await self.db.execute(
+                    select(SessionState).where(SessionState.wa_id == wa_id, SessionState.salon_id == salon_id)
+                )
+                session_state = retry.scalar_one()
 
         return session_state
 

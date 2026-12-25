@@ -19,19 +19,7 @@ AsyncSessionLocal = async_sessionmaker(
     expire_on_commit=False,
 )
 
-# 3. Función para obtener la sesión de DB (Dependency Injection para FastAPI)
-async def get_db():
-    async with AsyncSessionLocal() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
-        finally:
-            await session.close()
-
-# 4. Función para inicializar las tablas (Paso de fuego inicial)
+# 3. Función para inicializar las tablas (Paso de fuego inicial)
 async def init_db():
     from db.models import Base # Importación local para evitar importes circulares
     async with engine.begin() as conn:
