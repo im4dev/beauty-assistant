@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Estilova">
+  <rect width="64" height="64" rx="16" fill="#532645"/>
+  <path d="M22 44V26C22 19.3726 27.3726 14 34 14C38.4183 14 42.2752 16.3958 44.3496 19.958" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M22 30H39" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M22 44H42" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="43.5" cy="30" r="2.6" fill="#D9A8A0"/>
+</svg>

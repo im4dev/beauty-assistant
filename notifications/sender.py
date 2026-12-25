@@ -284,7 +284,7 @@ class NotificationSender:
             f"🙋 *Modo asesor activado*\n\n"
             f"👤 Cliente: {client_name} ({client_phone})\n"
             f"💬 Mensaje: {snippet}\n\n"
-            f"Respóndele desde el panel de Agendita."
+            f"Respóndele desde el panel de Estilova."
         )
         return await self._send(
             owner_phone,

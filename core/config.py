@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     # Google OAuth2 (cuentas por salón sin contraseñas)
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
-    PUBLIC_URL: str = ""         # Ej: https://beauty.apeiriumx.com
+    PUBLIC_URL: str = ""         # Ej: https://app.estilova.me
 
     class Config:
         env_file = ".env"

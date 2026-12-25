@@ -4,7 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agendita — Panel de Salón</title>
+    <title>Estilova — Panel de Salón</title>
+    <meta name="theme-color" content="#532645">
+    <link rel="icon" href="/static/favicon.ico" sizes="any">
+    <link rel="icon" href="/static/estilova-icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/static/estilova-icon-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -17,17 +21,16 @@
     <!-- Login -->
     <div class="login-wrapper" id="loginWrapper">
         <header class="login-topbar">
-            <div class="login-logo-row">
-                <svg width="36" height="36" viewBox="0 0 120 120" aria-hidden="true">
-                    <rect fill="#4a2545" height="120" rx="28" width="120"></rect>
-                    <rect fill="#f8efea" height="50" rx="15" width="68" x="26" y="34"></rect>
-                    <polygon fill="#f8efea" points="34,76 30,96 54,82"></polygon>
-                    <rect fill="#d98c8c" height="17" rx="4" width="8" x="42" y="25"></rect>
-                    <rect fill="#d98c8c" height="17" rx="4" width="8" x="70" y="25"></rect>
-                    <polyline fill="none" points="46,59 56,68 74,50" stroke="#4a2545" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"></polyline>
+            <a href="https://estilova.me" class="login-logo-row" style="text-decoration:none;color:inherit;" aria-label="Volver a Estilova">
+                <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect width="64" height="64" rx="16" fill="#532645"></rect>
+                    <path d="M22 44V26C22 19.3726 27.3726 14 34 14C38.4183 14 42.2752 16.3958 44.3496 19.958" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"></path>
+                    <path d="M22 30H39" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"></path>
+                    <path d="M22 44H42" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"></path>
+                    <circle cx="43.5" cy="30" r="2.6" fill="#D9A8A0"></circle>
                 </svg>
-                <span class="login-wordmark">agendita</span>
-            </div>
+                <span class="login-wordmark">estilova</span>
+            </a>
         </header>
 
         <div class="login-split">
@@ -99,15 +102,14 @@
         <header class="topbar">
             <div class="topbar-left">
                 <div class="brand-mark">
-                    <svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true">
-                        <rect fill="#4a2545" height="120" rx="28" width="120"></rect>
-                        <rect fill="#f8efea" height="50" rx="15" width="68" x="26" y="34"></rect>
-                        <polygon fill="#f8efea" points="34,76 30,96 54,82"></polygon>
-                        <rect fill="#d98c8c" height="17" rx="4" width="8" x="42" y="25"></rect>
-                        <rect fill="#d98c8c" height="17" rx="4" width="8" x="70" y="25"></rect>
-                        <polyline fill="none" points="46,59 56,68 74,50" stroke="#4a2545" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"></polyline>
+                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <rect width="64" height="64" rx="16" fill="#532645"></rect>
+                        <path d="M22 44V26C22 19.3726 27.3726 14 34 14C38.4183 14 42.2752 16.3958 44.3496 19.958" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"></path>
+                        <path d="M22 30H39" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"></path>
+                        <path d="M22 44H42" stroke="#FAF8F5" stroke-width="3.2" stroke-linecap="round"></path>
+                        <circle cx="43.5" cy="30" r="2.6" fill="#D9A8A0"></circle>
                     </svg>
-                    <span class="brand-wordmark">agendita</span>
+                    <span class="brand-wordmark">estilova</span>
                 </div>
                 <span class="topbar-divider" aria-hidden="true"></span>
                 <select id="salonSelector" aria-label="Salón" onchange="changeSalon()">

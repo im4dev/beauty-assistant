@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Beauty Assistant",
+    title="Estilova",
     description="Asistente de agendamiento para talleres de belleza",
     version="0.1.0",
     lifespan=lifespan,
